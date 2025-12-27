@@ -8,7 +8,7 @@ import Contact from './pages/Contact';
 import { Sling as Hamburger } from 'hamburger-react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 
-function App() {
+export default function App() {
   const [isOpen, setOpen] = useState(false);
 	
 	// You can then use the 'isOpen' state to control the visibility of your actual navigation menu
@@ -46,5 +46,3 @@ function App() {
 		</BrowserRouter>
 	);
 }
-
-export default App
