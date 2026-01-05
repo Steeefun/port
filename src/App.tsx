@@ -4,7 +4,10 @@ import { useState } from 'react';
 import './App.css';
 import Home from './pages/Home';
 import About from './pages/About';
-import Contact from './pages/Contact';
+import Portfolio from './pages/Portfolio';
+import Projects from './pages/Projects';
+import Calendar from './pages/Calendar';
+import Contact from './pages/contact/Contact';
 import { Sling as Hamburger } from 'hamburger-react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 
@@ -31,6 +34,9 @@ export default function App() {
 						<nav>
 							<Link to="/">Home</Link><br />
 							<Link to="/about">About</Link><br />
+							<Link to="/portfolio">Portfolio</Link><br />
+							<Link to="/projects">Projects</Link><br />
+							<Link to="/calendar">Calendar</Link><br />
 							<Link to="/contact">Contact</Link>
 						</nav>
 					</div>
@@ -41,6 +47,9 @@ export default function App() {
 			<Routes>
 				<Route path="/" element={<Home />} />
 				<Route path="/about" element={<About />} />
+				<Route path="/portfolio" element={<Portfolio />} />
+				<Route path="/projects" element={<Projects />} />
+				<Route path="/calendar" element={<Calendar />} />
 				<Route path="/contact" element={<Contact />} />
 			</Routes>
 		</BrowserRouter>
