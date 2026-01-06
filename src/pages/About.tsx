@@ -8,15 +8,13 @@ import bloodArrow from "../images/AboutMe/bloodArrow.png";
 
 export default function About() {
 	return (
-		<div>
-			<div>
+		<>
+			<>
 				<img src={aboutMePic} />
-			</div>
+			</>
 			
         	<div id="aboutpagecont">
-				<div>
-					<img src={stephenSiu} />
-            	</div>
+				<img src={stephenSiu} />
 			</div>
 
 			<div id="APWdes">
@@ -71,7 +69,7 @@ export default function About() {
                     If you would like to contact me regarding work (need a webpage, artwork/miscellaneous commisions, or long term work),
                 </p>
             </div>
-		</div>
+		</>
 	)
 }
 

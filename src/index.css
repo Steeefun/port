@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Teko:wght@300..700&display=swap');
+
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -23,11 +25,14 @@ a:hover {
 }
 
 body {
+  font-family: 'Teko', 'sans-serif';
+  font-size: 1.5em;
   margin: 0;
   display: flex;
   place-items: center;
   min-width: 320px;
   min-height: 100vh;
+  color: #cccccc;
 }
 
 h1 {
@@ -35,22 +40,23 @@ h1 {
   line-height: 1.1;
 }
 
-button {
+.btn-eva {
   border-radius: 8px;
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  background-color: #1a1a1a;
+  background-color: #e6770b;
   cursor: pointer;
   transition: border-color 0.25s;
 }
-button:hover {
+.btn-eva:hover {
   border-color: #646cff;
+  background-color: #50c850;
 }
-button:focus,
-button:focus-visible {
+.btn-eva:focus,
+.btn-eva:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
@@ -62,7 +68,7 @@ button:focus-visible {
   a:hover {
     color: #747bff;
   }
-  button {
+  .btn-eva {
     background-color: #f9f9f9;
   }
 }

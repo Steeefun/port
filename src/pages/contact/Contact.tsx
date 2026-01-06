@@ -1,96 +1,101 @@
-import { useState } from 'react';
+// src/ContactUs.tsx
+import React, { useState } from "react";
+//import {
+//   GoogleReCaptchaProvider
+//} from 'react-google-recaptcha-v3';
 import './Contact.css';
 
-export default function Contact() {
+
+const Contact: React.FC = () => {
+  // State to store form data
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
+    name: "",
+    email: "",
+    message: "",
   });
 
-  const handleChange = (e) => {
+  // State for errors
+  const [error, setError] = useState<string>("");
+
+  // Handle form input changes
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: value
+    setFormData((prevData) => ({
+      ...prevData,
+      [name]: value,
     }));
   };
 
-  const handleSubmit = (e) => {
+  // Handle form submission
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // We'll implement this later
-    console.log('Form submitted:', formData);
 
-     // Reset the form
+    // Basic validation
+    if (!formData.name || !formData.email || !formData.message) {
+      setError("Please fill in all fields.");
+      return;
+    }
+
+    // Handle form submission (e.g., send the data to a server)
+    console.log("Form Submitted:", formData);
+    setError(""); // Clear error if submission is successful
+    alert("Thank you for contacting us. We'll get back to you soon!");
+
+    // Reset form fields
     setFormData({
-      name: '',
-      email: '',
-      subject: '',
-      message: ''
+      name: "",
+      email: "",
+      message: "",
     });
   };
 
   return (
-    <div className="contact-form-container">
-      <h2>Contact Us</h2>
-      <form onSubmit={handleSubmit} className="contact-form">
-        <div className="form-group">
-          <label htmlFor="name">Name *</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-            placeholder="Your full name"
-          />
-        </div>
+    <>
+	  {
+	  	/*
+//	  <GoogleReCaptchaProvider reCaptchaKey="6LcKsEEsAAAAAKNF6wHCBrk7hL_8llfC05QKGI_D">
+//	  </GoogleReCaptchaProvider>
+  		*/
+	  }
+      <h1>Contact Us</h1>
+      {error && <p className="error">{error}</p>}
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="name">Name:</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="Enter your name"
+          value={formData.name}
+          onChange={handleChange}
+        />
+		<br/>
 
-        <div className="form-group">
-          <label htmlFor="email">Email *</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            placeholder="your.email@example.com"
-          />
-        </div>
+        <label htmlFor="email">Email:</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter your email"
+          value={formData.email}
+          onChange={handleChange}
+        />
+		<br/>
 
-        <div className="form-group">
-          <label htmlFor="subject">Subject *</label>
-          <input
-            type="text"
-            id="subject"
-            name="subject"
-            value={formData.subject}
-            onChange={handleChange}
-            required
-            placeholder="What's this about?"
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="message">Message *</label>
-          <textarea
-            id="message"
-            name="message"
-            value={formData.message}
-            onChange={handleChange}
-            required
-            rows="6"
-            placeholder="Tell us more about your inquiry..."
-          />
-        </div>
-
-        <button type="submit" className="submit-btn">
-          Send Message
-        </button>
+        <label htmlFor="message">Message:</label>
+        <textarea
+          id="message"
+          name="message"
+          placeholder="Write your message here"
+          value={formData.message}
+          onChange={handleChange}
+        ></textarea>
+		<br/>
+		<button className="btn btn-eva" type="submit">Send Message</button>
       </form>
-    </div>
+    </>
   );
-}
+};
+
+export default Contact;
+

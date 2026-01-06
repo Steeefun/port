@@ -10,10 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.1.18",
     "bootstrap": "^5.3.8",
     "hamburger-react": "^2.5.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "react-google-recaptcha-v3": "^1.11.0",
     "react-router-dom": "^7.11.0"
   },
   "devDependencies": {
