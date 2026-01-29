@@ -9,12 +9,12 @@ export default function Portfolio() {
 	return (
 		<>
 			<h1>Portfolio Page</h1>
-			<img src={audrey} alt="Audrey" />;
-			<img src={cards} alt="Cards" />;
-			<img src={gamer} alt="Gamer" />;
-			<img src={glass} alt="Glass" />;
-			<img src={mickey} alt="Mickey" />;
-			<img src={wonderland} alt="Wonderland" />;
+			<img src={audrey} alt="Audrey" />
+			<img src={cards} alt="Cards" />
+			<img src={gamer} alt="Gamer" />
+			<img src={glass} alt="Glass" />
+			<img src={mickey} alt="Mickey" />
+			<img src={wonderland} alt="Wonderland" />
 		</>
 	)
 }
