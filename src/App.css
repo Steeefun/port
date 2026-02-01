@@ -6,13 +6,25 @@
 
 body {
   background-color: #502864;
+  cursor: none;
 }
 
-.menu {
+.burger {
   position: fixed;
   text-align: center;
   top: 20px;
   right: 20px;
+  cursor: none;
+  z-index: 1000;
+}
+
+.burgerNav {
+  position: fixed;
+  text-align: center;
+  width: 25%;
+  top: 68px;
+  right: 20px;
+  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
   z-index: 1000;
 }
 
@@ -28,7 +40,6 @@ body {
 .pageDiv {
   position: relative;
   width: 100%;
-  top:64px;
   left:0;
   z-index:1;
 }

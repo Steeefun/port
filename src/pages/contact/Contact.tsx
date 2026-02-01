@@ -89,9 +89,11 @@ const Contact: React.FC = () => {
           placeholder="Write your message here"
           value={formData.message}
           onChange={handleChange}
-        ></textarea>
+        />
 		<br/>
-		<button className="btn btn-eva" type="submit">Send Message</button>
+		<div className="cursor-target">
+			<button className="btn btn-eva" type="submit">Send Message</button>
+		</div>
       </form>
     </>
   );

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 //import reactLogo from './assets/react.svg'
 //import viteLogo from '/vite.svg'
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Sling as Hamburger } from 'hamburger-react';
-import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
+import FlowingMenu from './component/FlowingMenu';
 import LightPillar from "./component/LightPillar";
-import DecryptedText from "./component/DecryptedText";
+import TargetCursor from './component/TargetCursor';
 
 //Component imports
 import './App.css';
@@ -15,12 +16,29 @@ import Projects from './pages/Projects';
 import Calendar from './pages/Calendar';
 import Contact from './pages/contact/Contact';
 
+//Asset imports
+import Lines from './assets/lines.png';
+
 export default function App() {
 	const [isOpen, setOpen] = useState(false);
+	const navItems = [
+		{ link: '/', text: 'Home', image: Lines },
+		{ link: '/about', text: 'About', image: Lines },
+		{ link: '/portfolio', text: 'Portfolio', image: Lines },
+		{ link: '/projects', text: 'Projects', image: Lines },
+		{ link: '/calendar', text: 'Calendar', image: Lines },
+		{ link: '/contact', text: 'Contact', image: Lines },
+	];
 	
 	// You can then use the 'isOpen' state to control the visibility of your actual navigation menu
 	return (
 		<>
+  			<TargetCursor 
+				spinDuration={2}
+				hideDefaultCursor
+				parallaxOn
+				hoverDuration={0.2}
+			/>
 			<div className="bgDiv">
 				<LightPillar
 					topColor="#5227FF"
@@ -37,10 +55,13 @@ export default function App() {
 					quality="high"
 				/>
 			</div>
-			<br/>
 			<div className="pageDiv">
 				<BrowserRouter>
-					<div className="menu">
+					{/* For whatever reason, the Hamburger and FlowingMenu components don't 
+						play nice together in terms of corner alignment, so they must both
+						be thrown into their own divs with custom CSS	
+					*/}
+					<div className="burger">
 						<Hamburger size={48}
 							duration={1}
 							color="#50c850"
@@ -49,19 +70,20 @@ export default function App() {
 							toggle={setOpen}
 							label="Show menu" // Accessibility label
 						/>
-						{/* Example of a menu that toggles visibility based on isOpen state */}
+					</div>
+					<div className="burgerNav">
+						{/* Toggle visibility based on isOpen state */}
 						{isOpen && (
 							<div className="menu-container">
-							
 								{/* Navigation */}
-								<nav>
-									<NavLink to="/"	style={({isActive}) => ({color: isActive ? "#ffaf00" : "#646cff"})}><DecryptedText text="Home"/></NavLink><br />
-									<NavLink to="/about" style={({isActive}) => ({color: isActive ? "#ffaf00" : "#646cff"})}><DecryptedText text="About"/></NavLink><br />
-									<NavLink to="/portfolio" style={({isActive}) => ({color: isActive ? "#ffaf00" : "#646cff"})}><DecryptedText text="Portfolio"/></NavLink><br />
-									<NavLink to="/projects" style={({isActive}) => ({color: isActive ? "#ffaf00" : "#646cff"})}><DecryptedText text="Projects"/></NavLink><br />
-									<NavLink to="/calendar" style={({isActive}) => ({color: isActive ? "#ffaf00" : "#646cff"})}><DecryptedText text="Calendar"/></NavLink><br />
-									<NavLink to="/contact" style={({isActive}) => ({color: isActive ? "#ffaf00" : "#646cff"})}><DecryptedText text="Contact"/></NavLink><br />
-								</nav>
+								<FlowingMenu items={navItems}
+									speed={5}
+									textColor="#646cff"
+									bgColor="rgba(80,200,80,.25)"
+									marqueeBgColor="#ffaf00"
+									marqueeTextColor="#ffffff"
+									borderColor="#50c850"
+								/>
 							</div>
 						)}
 					</div>
