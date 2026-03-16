@@ -3,7 +3,7 @@ import { useState, useRef } from "react";
 // ── Config ────────────────────────────────────────────────────────────────────
 
 const backend_ip = import.meta.env.VITE_BACKEND_IP;
-const API_URL = backend_ip + "/get-qr";
+const API_URL = backend_ip + "/get-qr/";
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
