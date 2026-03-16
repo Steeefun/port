@@ -11,7 +11,7 @@ const Contact: React.FC = () => {
 	{
 	  const service = import.meta.env.VITE_EMAILJS_SERVICE;
 	  const template = import.meta.env.VITE_EMAILJS_TEMPLATE;
-	  const public_key = "trash";//import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+	  const public_key = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 	  emailjs
 	  	.sendForm(service, template, formRef.current, {
 		  publicKey: public_key,

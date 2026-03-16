@@ -2,7 +2,8 @@ import { useState, useRef } from "react";
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
-const API_URL = "http://localhost:5000/submit";
+const backend_ip = import.meta.env.VITE_BACKEND_IP;
+const API_URL = backend_ip + "/get-qr";
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
