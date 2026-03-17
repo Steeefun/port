@@ -48,12 +48,14 @@ h1 {
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
+  color: #fff;
   background-color: #ffaf00;
   transition: border-color 0.25s;
 }
 .btn-eva:hover {
+  color: #000;
   border-color: #646cff;
-  background-color: #50c850;
+  background-color: #8fd08f;
   cursor: none;
 }
 .btn-eva:focus,

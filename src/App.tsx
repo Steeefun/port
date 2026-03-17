@@ -1,5 +1,5 @@
 //React imports
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 //Component imports
@@ -21,6 +21,25 @@ import Lines from './assets/lines.png';
 
 export default function App() {
 	const [isOpen, setOpen] = useState(false);
+
+	const menuRef = useRef<HTMLDivElement>(null);
+    
+    useEffect(() => {
+      function handleClickOutside(event: MouseEvent) {
+        if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+          setOpen(false);
+        }
+      }
+    
+      if (isOpen) {
+        document.addEventListener('mousedown', handleClickOutside);
+      }
+    
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }, [isOpen]);
+
 	const navItems = [
 		{ link: '/', text: 'Home', image: Lines },
 		{ link: '/about', text: 'About', image: Lines },
@@ -60,31 +79,35 @@ export default function App() {
 						play nice together in terms of corner alignment, so they must both
 						be thrown into their own divs with custom CSS	
 					*/}
-					<div className="burger">
-						<Hamburger size={48}
-							duration={1}
-							color="#50c850"
-							rounded
-							toggled={isOpen}
-							toggle={setOpen}
-							label="Show menu" // Accessibility label
-						/>
-					</div>
-					<div className="burgerNav">
-						{/* Toggle visibility based on isOpen state */}
-						{isOpen && (
-							<div className="menu-container">
-								{/* Navigation */}
-								<FlowingMenu items={navItems}
-									speed={5}
-									textColor="#646cff"
-									bgColor="rgba(80,200,80,.25)"
-									marqueeBgColor="#d54d38"
-									marqueeTextColor="#ffffff"
-									borderColor="#50c850"
-								/>
-							</div>
-						)}
+				    <div ref={menuRef}>
+    					<div className="cursor-target burger">
+    						<Hamburger size={48}
+    							duration={1}
+    							color="#50c850"
+    							rounded
+    							toggled={isOpen}
+    							toggle={setOpen}
+    							label="Show menu" // Accessibility label
+    						/>
+    					</div>
+    					<div className="burgerNav">
+    						{/* Toggle visibility based on isOpen state */}
+    						{isOpen && (
+    							<div className="menu-container">
+    								{/* Navigation */}
+									<div className="cursor-target">
+          								<FlowingMenu items={navItems}
+          									speed={5}
+          									textColor="#646cff"
+          									bgColor="rgba(80,200,80,.25)"
+          									marqueeBgColor="#d54d38"
+          									marqueeTextColor="#ffffff"
+          									borderColor="#50c850"
+          								/>
+									</div>
+    							</div>
+    						)}
+    					</div>
 					</div>
 					
 					{/* Routes */}

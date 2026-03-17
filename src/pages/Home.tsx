@@ -15,8 +15,7 @@ export default function Home() {
 		  	chaos={0.15}
 		  	style={{ borderRadius: 16 }}
 			>
-			<div className="cursor-target">
-			<ProfileCard
+			<ProfileCard className="cursor-target"
 		  		name="Stephen Siu"
 			  	title="Just a guy with too many hobbies"
 			  	handle="steefunshoe"
@@ -33,7 +32,6 @@ export default function Home() {
 			  	behindGlowColor="hsla(122, 100%, 70%, 0.6)"
 			  	innerGradient="linear-gradient(145deg,hsla(122, 40%, 45%, 0.55) 0%,hsla(86, 60%, 70%, 0.27) 100%)"
 			/>
-			</div>
 		</ElectricBorder>
 	)
 }

@@ -34,7 +34,7 @@ const NAV_DATA: NavGroup[] = [
     blurb: "Just an ever growing list of tools I've written to simplify my life",
     items: [
       {
-        title: "qrGen",
+        title: "QR Code Generator",
         body: (
           <QRForm/>
         ),
@@ -97,7 +97,7 @@ export default function HorizontalNav() {
       <nav className="hn-nav">
         {NAV_DATA.map((group, gi) => (
           <div key={group.label} className="hn-group">
-            <button className={`hn-top ${activeGroup === gi ? "active" : ""}`} onClick={() => handleSelect(gi, 0)}>
+            <button className={`cursor-target hn-top ${activeGroup === gi ? "active" : ""}`} onClick={() => handleSelect(gi, 0)}>
               {group.label} <span className="hn-chevron">›</span>
             </button>
 
@@ -107,10 +107,10 @@ export default function HorizontalNav() {
               {group.items.map((item, ii) => (
                 <button
                   key={item.title}
-                  className={`hn-sub ${activeGroup === gi && activeItem === ii ? "active" : ""}`}
+                  className={`cursor-target hn-sub ${activeGroup === gi && activeItem === ii ? "active" : ""}`}
                   onClick={() => handleSelect(gi, ii)}
                 >
-                  {item.title}
+                	{item.title}
                 </button>
               ))}
             </div>
@@ -146,7 +146,6 @@ const styles = `
   font-size: 32px;
   font-weight: 500;
   color: #8fd08f;
-  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   transition: color 0.15s;
@@ -210,12 +209,14 @@ const styles = `
   padding: 8px 12px 6px;
   white-space: normal;
   max-width: 200px;
+  text-shadow: initial;
 }
 
 .hn-divider {
   height: 1px;
   background: #e5e7eb;
   margin: 4px 0;
+  text-shadow: initial;
 }
 
 .hn-sub {
@@ -229,9 +230,10 @@ const styles = `
   font-size: 13px;
   height: 36px;
   color: #bcbcbc;
-  border-radius: 6px;
+  borer-radius: 6px;
   transition: background 0.12s, color 0.12s;
   white-space: nowrap;
+  text-shadow: initial;
 }
 
 .hn-sub:hover { background: #f3f4f6; color: #111827; }
@@ -255,7 +257,7 @@ const styles = `
   font-size: 24px;
   font-weight: 500;
   margin: 0 0 10px;
-  color: #646cff;
+  color: #cccccc;
 }
 
 .hn-body {

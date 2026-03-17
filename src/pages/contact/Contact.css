@@ -1,4 +1,4 @@
-.contact-form-container {
+  .contact-form-container {
     max-width: 800px;
     margin: 2rem auto;
     padding: 2rem 3rem;
@@ -20,18 +20,14 @@
     margin-bottom: 2rem;
   }
    
-   
-   
   .form-group {
     margin-bottom: 1.5rem;
   }
    
   .form-group label {
-    display: block;
     width: 100%;
-    text-align: left;
-    margin-bottom: 0.5rem;
-    color: #555;
+    text-align: center;
+    color: #8fd08f;
     font-weight: 500;
   }
    

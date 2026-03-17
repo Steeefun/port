@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import emailjs from '@emailjs/browser';
+import './Contact.css';
 
 const Contact: React.FC = () => {
   const formRef = useRef<HTMLFormElement>(null);
@@ -19,35 +20,29 @@ const Contact: React.FC = () => {
 		.then(
 		  () => {
 			console.log('SUCCESS!');
+			alert('Email Sent!');
 		  },
 		  (error) => {
 			console.log('FAILED...', error.text);
-			console.log(service);
-			console.log(template);
-			console.log(public_key);
+			alert('Email Failed!');
   		  },
   		);
 	}
   };
 
   return (
-    <form ref={formRef} onSubmit={sendEmail}>
-      <label>Name</label><br/>
-	  <div className="cursor-target">
-      	<input type="text" name="name" />
-	  </div>
-      <label>Email</label><br/>
-	  <div className="cursor-target">
-      	<input type="email" name="email" />
-	  </div>
-      <label>Message</label><br/>
-	  <div className="cursor-target">
-      	<textarea name="message" />
-	  </div>
-	  <div className="cursor-target">
-		<button className="btn btn-eva" type="submit">Send Message</button>
-	  </div>
-    </form>
+  	<>
+      <h1>Contact Me</h1>
+      <form className="form-group" ref={formRef} onSubmit={sendEmail}>
+        <label>Name</label><br/>
+        <input className="cursor-target" type="text" name="name" required/>
+        <label>Email</label><br/>
+        <input className="cursor-target" type="email" name="email" required/>
+        <label>Message</label><br/>
+        <textarea className="cursor-target" name="message" required/>
+  		<button className="cursor-target btn btn-eva" type="submit">Send Message</button>
+      </form>
+	</>
   );
 };
 

@@ -58,7 +58,7 @@ export default function QRForm() {
         <div className="qr-field">
           <label className="qr-label" htmlFor="text">Text to encode</label>
           <input
-            className="qr-input"
+            className="cursor-target qr-input"
             id="text"
             type="text"
             placeholder="https://example.com"
@@ -72,7 +72,7 @@ export default function QRForm() {
         <div className="qr-color-row">
           <div className="qr-field">
             <label className="qr-label" htmlFor="fg_color">Foreground</label>
-            <div className="qr-color-wrap">
+            <div className="cursor-target qr-color-wrap">
               <input
                 id="fg_color"
                 type="color"
@@ -81,12 +81,12 @@ export default function QRForm() {
                 className="qr-color-picker"
               />
               <span className="qr-color-hex">{fgColor}</span>
-            </div>
+			</div>
           </div>
 
           <div className="qr-field">
             <label className="qr-label" htmlFor="bg_color">Background</label>
-            <div className="qr-color-wrap">
+            <div className="cursor-target qr-color-wrap">
               <input
                 id="bg_color"
                 type="color"
@@ -105,7 +105,7 @@ export default function QRForm() {
             Embed image <span className="qr-optional">(optional)</span>
           </label>
           <div
-            className="qr-dropzone"
+            className="cursor-target qr-dropzone"
             onClick={() => fileRef.current?.click()}
           >
             {image ? (
@@ -124,7 +124,7 @@ export default function QRForm() {
           {image && (
             <button
               type="button"
-              className="qr-clear"
+              className="cursor-target qr-clear"
               onClick={() => { setImage(null); if (fileRef.current) fileRef.current.value = ""; }}
             >
               Remove image
@@ -132,17 +132,17 @@ export default function QRForm() {
           )}
         </div>
 
-        <button className="qr-button" type="submit" disabled={status === "loading"}>
+        <button className="cursor-target qr-button" type="submit" disabled={status === "loading"}>
           {status === "loading" ? "Submitting…" : "Generate QR"}
         </button>
       </form>
 
       {/* QR result */}
       {status === "success" && qrUrl && (
-        <div className="qr-result qr-success">
+        <div className="cursor-target qr-result qr-success">
           <p className="qr-result-heading">Your QR code:</p>
           <img src={qrUrl} alt="Generated QR code" className="qr-image" />
-          <a className="qr-download" href={qrUrl} download="qr.png">Download</a>
+          <a className="cursor-target qr-download" href={qrUrl} download="qr.png">Download</a>
         </div>
       )}
 
@@ -158,10 +158,9 @@ export default function QRForm() {
 
 const styles = `
 .qr-heading {
-  font-size: 20px;
+  font-size: 48px;
   font-weight: 500;
   margin: 0 0 1.5rem;
-  color: #111827;
 }
 
 .qr-form {
@@ -177,9 +176,9 @@ const styles = `
 }
 
 .qr-label {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
-  color: #374151;
+  color: #8fd08f;
 }
 
 .qr-optional {
@@ -197,6 +196,7 @@ const styles = `
   outline: none;
   transition: border-color 0.15s;
   width: 100%;
+  text-shadow: initial;
 }
 
 .qr-input:focus {
@@ -219,6 +219,7 @@ const styles = `
   border: 1px solid #d1d5db;
   border-radius: 6px;
   background: #ffffff;
+  text-shadow: initial;
 }
 
 .qr-color-picker {
@@ -271,16 +272,20 @@ const styles = `
   padding: 9px 18px;
   font-size: 14px;
   font-weight: 500;
-  background: #6366f1;
+  background: #ffaf00;
   color: #ffffff;
   border: none;
   border-radius: 6px;
   cursor: pointer;
   transition: background 0.15s;
-  align-self: flex-start;
+  align-self: center;
 }
 
-.qr-button:hover:not(:disabled) { background: #4f46e5; }
+.qr-button:hover:not(:disabled) {
+	color: #000;
+    border-color: #646cff;
+   	background: #8fd08f;
+}
 .qr-button:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .qr-result {
