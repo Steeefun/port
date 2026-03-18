@@ -10,9 +10,10 @@ export default function Vesta() {
         messageLines={
 		  [
 			{ text: "" },
+			{ text: "Flight Tracker" },
 			{ text: "" },
-			{ text: "FLIGHT TRACKER" },
-			{ text: "CLICK LIVE DATA" }
+			{ text: "Live Data" },
+			{ text: "New York NY" },
 		  ]
 		}
         refreshInterval={180000}
