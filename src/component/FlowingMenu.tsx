@@ -164,7 +164,7 @@ const MenuItem: React.FC<MenuItemProps> = ({
   return (
     <div className="menu__item" ref={itemRef} style={{ borderColor, borderTop: isFirst ? 'none' : undefined }}>
       <NavLink
-        className="menu__item-link"
+        className="cursor-target menu__item-link"
         to={link}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}

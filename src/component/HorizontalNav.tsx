@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import Portfolio from '../pages/projects/Portfolio';
 import QRForm from '../pages/projects/QRForm';
+import Vestaboard from '../pages/projects/Vestaboard';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -34,6 +35,12 @@ const NAV_DATA: NavGroup[] = [
     blurb: "Just an ever growing list of tools I've written to simplify my life",
     items: [
       {
+      	title: "Vestaboard Simulator",
+		body: (
+			<Vestaboard/>
+		),
+	  },
+	  {
         title: "QR Code Generator",
         body: (
           <QRForm/>

@@ -191,13 +191,17 @@ const styles = `
   font-size: 14px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
-  background: #ffffff;
-  color: #111827;
+  background: #3b3b3b;
+  color: #ff7ac8;
   outline: none;
   transition: border-color 0.15s;
   width: 100%;
   text-shadow: initial;
 }
+
+.qr-input::placeholder {
+	color: #ff7ac8;
+};
 
 .qr-input:focus {
   border-color: #6366f1;
@@ -218,7 +222,7 @@ const styles = `
   padding: 6px 10px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
-  background: #ffffff;
+  background: #3b3b3b;
   text-shadow: initial;
 }
 
@@ -235,7 +239,7 @@ const styles = `
 .qr-color-hex {
   font-size: 13px;
   font-family: ui-monospace, monospace;
-  color: #374151;
+  color: #ff7ac8;
 }
 
 .qr-dropzone {

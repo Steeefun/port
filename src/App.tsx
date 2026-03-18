@@ -95,16 +95,14 @@ export default function App() {
     						{isOpen && (
     							<div className="menu-container">
     								{/* Navigation */}
-									<div className="cursor-target">
-          								<FlowingMenu items={navItems}
-          									speed={5}
-          									textColor="#646cff"
-          									bgColor="rgba(80,200,80,.25)"
-          									marqueeBgColor="#d54d38"
-          									marqueeTextColor="#ffffff"
-          									borderColor="#50c850"
-          								/>
-									</div>
+          							<FlowingMenu items={navItems}
+          								speed={5}
+          								textColor="#646cff"
+          								bgColor="rgba(80,200,80,.25)"
+          								marqueeBgColor="#d54d38"
+          								marqueeTextColor="#ffffff"
+          								borderColor="#50c850"
+          							/>
     							</div>
     						)}
     					</div>

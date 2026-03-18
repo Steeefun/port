@@ -41,6 +41,19 @@ h1 {
   line-height: 1.1;
 }
 
+textarea {
+	border: "1px solid #ccc";
+}
+
+textarea:placeholder {
+	color: "#ff7ac8";
+}
+
+code {
+	background: "#3b3b3b";
+	color: "#ff7ac8";
+}
+
 .btn-eva {
   border-radius: 8px;
   border: 1px solid transparent;
@@ -63,6 +76,29 @@ h1 {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
+.btn-cyb {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  color: #000;
+  background-color: #59c3e7;
+  transition: border-color 0.25s;
+}
+.btn-cyb:hover {
+  color: #777;
+  border-color: #9da21e;
+  background-color: #fee909;
+  cursor: none;
+}
+.btn-cyb:focus,
+.btn-cyb:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+
 @media (prefers-color-scheme: light) {
   :root {
     color: #213547;
@@ -73,5 +109,8 @@ h1 {
   }
   .btn-eva {
     background-color: #f9f9f9;
+  }
+  .btn-cyb {
+  	background-color: #060606;
   }
 }
