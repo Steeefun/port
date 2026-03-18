@@ -798,7 +798,9 @@ export default function Vestaboard({
     const existing = queueRef.current.findIndex(i => i.kind === kind);
     if (existing >= 0) queueRef.current.splice(existing, 1);
     queueRef.current.push({ kind, lines });
-    lastActivityRef.current = Date.now();
+    // Only reset the idle timer for user-driven typing — data source updates
+    // should not be held back by the inactivity check.
+    if (kind === "typing") lastActivityRef.current = Date.now();
   }, []);
 
   // Start a polling interval on mount that processes the queue.
@@ -816,10 +818,16 @@ export default function Vestaboard({
           return;
         }
       }
-      if (Date.now() - lastActivityRef.current < IDLE_MS) return;
+      // For typing items, enforce idle window so fast typing doesn't flood the board.
+      // For data items, skip the idle check — they should display as soon as board is free.
+      const hasData   = queueRef.current.some(i => i.kind === "data");
+      const idleReady = Date.now() - lastActivityRef.current >= IDLE_MS;
+      if (!hasData && !idleReady) return;
 
-      // Safe to dequeue — board is idle and user has paused
-      const idx  = queueRef.current.findIndex(i => i.kind === "typing");
+      // Prefer data items when they're ready; otherwise take typing if idle
+      const idx = hasData
+        ? queueRef.current.findIndex(i => i.kind === "data")
+        : queueRef.current.findIndex(i => i.kind === "typing");
       const item = idx >= 0
         ? queueRef.current.splice(idx, 1)[0]
         : queueRef.current.shift();
@@ -836,6 +844,8 @@ export default function Vestaboard({
   // When true the clock tick is suppressed so live data can display uninterrupted.
   const clockPausedRef   = useRef(false);
   const clockResumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Cache the most recently fetched data lines so clicking "Live data" can replay them
+  const lastDataRef = useRef<VestaboardLine[] | null>(null);
 
   const startClock = useCallback(() => {
     if (clockRef.current) clearInterval(clockRef.current);
@@ -851,37 +861,12 @@ export default function Vestaboard({
     setStatus("Live clock mode");
   }, [applyLines, locationLabel]);
 
-  const startDataSource = useCallback(async () => {
-    if (!dataSource) return;
-    if (dataRef.current) clearInterval(dataRef.current);
-    setStatus("Fetching data...");
-    const fetchAndEnqueue = async () => {
-      try {
-        const lines = await dataSource();
-        // If clock is running, pause it while live data animates + displays
-        if (clockRef.current) {
-          clockPausedRef.current = true;
-          if (clockResumeTimer.current) clearTimeout(clockResumeTimer.current);
-          // Wait for animation + 3s appreciation time before resuming clock
-          const animDuration = computeAnimDuration(lines);
-          clockResumeTimer.current = setTimeout(() => {
-            clockPausedRef.current = false;
-            clockResumeTimer.current = null;
-          }, animDuration + 3000);
-        }
-        enqueue("data", lines);
-        setStatus("Live data feed");
-      } catch (e) {
-        setStatus(`Data fetch failed: ${e instanceof Error ? e.message : String(e)}`);
-      }
-    };
-    await fetchAndEnqueue();
-    dataRef.current = setInterval(fetchAndEnqueue, refreshInterval);
-  }, [dataSource, enqueue, computeAnimDuration, refreshInterval]);
 
+
+  // Mode effect: manages clock and display mode only.
+  // Data source interval is managed separately so it runs regardless of mode.
   useEffect(() => {
     if (clockRef.current) clearInterval(clockRef.current);
-    if (dataRef.current)  clearInterval(dataRef.current);
 
     if (mode === "clock") {
       startClock();
@@ -903,14 +888,52 @@ export default function Vestaboard({
         setStatus(`${propLines.length} lines`);
       }
     } else if (mode === "custom") {
-      startDataSource();
+      // Immediately replay the last fetched data if available
+      if (lastDataRef.current) {
+        enqueue("data", lastDataRef.current);
+        setStatus("Live data feed");
+      }
     }
+    // Data source interval is always running independently of mode
 
     return () => {
       if (clockRef.current) clearInterval(clockRef.current);
-      if (dataRef.current)  clearInterval(dataRef.current);
     };
   }, [mode]);
+
+  // Data source effect: always runs when a dataSource is provided, independent of mode.
+  // This ensures live data fetches and enqueues even when in clock or message mode.
+  useEffect(() => {
+    if (!dataSource) return;
+    if (dataRef.current) clearInterval(dataRef.current);
+
+    const fetchAndEnqueue = async () => {
+      try {
+        const lines = await dataSource();
+        lastDataRef.current = lines;
+        if (clockRef.current) {
+          clockPausedRef.current = true;
+          if (clockResumeTimer.current) clearTimeout(clockResumeTimer.current);
+          const animDuration = computeAnimDuration(lines);
+          clockResumeTimer.current = setTimeout(() => {
+            clockPausedRef.current = false;
+            clockResumeTimer.current = null;
+          }, animDuration + 5000);
+        }
+        enqueue("data", lines);
+        setStatus("Live data feed");
+      } catch (e) {
+        setStatus(`Data fetch failed: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    };
+
+    fetchAndEnqueue();
+    dataRef.current = setInterval(fetchAndEnqueue, refreshInterval);
+
+    return () => {
+      if (dataRef.current) clearInterval(dataRef.current);
+    };
+  }, [dataSource, refreshInterval]);
 
   // fitsOnBoard: true if the parsed cells wrap into at most ROWS content rows.
   // Uses wrapCellsToLines as the single oracle — same function used for display,

@@ -6,7 +6,7 @@ export default function Vesta() {
     <>
 	  <Vestaboard
         mode="custom"
-        dataSource={() => openSkyDataSource(40.7128, -74.0060, 150, "/api/opensky")}
+        dataSource={() => openSkyDataSource(40.7128, -74.0060, 150, "https://api.steefun.com/api/opensky")}
         messageLines={
 		  [
 			{ text: "" },
