@@ -39,6 +39,9 @@ export interface VestaboardProps {
   mode?: DisplayMode;
   /** Lines to show in "message" mode (max 6, 22 chars each) */
   lines?: VestaboardLine[];
+  /** Default lines to display when switching to message mode (e.g. from clock or live data).
+   *  Enqueued on every switch to message. If customText is present it takes priority. */
+  messageLines?: VestaboardLine[];
   /** Custom async data source — called on mount and every `refreshInterval` ms */
   dataSource?: () => Promise<VestaboardLine[]>;
   /** How often to refresh data (ms). Default: 30000 */
@@ -274,6 +277,8 @@ interface BitProps {
   direct?: boolean;
   /** Increment to force a fresh animation cycle even if char hasn't changed. */
   cycleKey?: number;
+  /** Font size for the character. Computed from measured cell width by Vestaboard. */
+  fontSize?: string;
 }
 
 const bitStyle: React.CSSProperties = {
@@ -300,7 +305,6 @@ const bitFaceBase: React.CSSProperties = {
   justifyContent: "center",
   fontFamily: "'Share Tech Mono', 'Courier New', monospace",
   fontWeight: 400,
-  fontSize: "clamp(7px, 1.3vw, 13px)",
   userSelect: "none",
   border: "0.5px solid #3a3a3a",
 };
@@ -391,7 +395,7 @@ const FLIP_COLORS: string[] = [
   "#ff4500", "#ff8c00", "#ffd700", "#00a550", "#0066cc", "#7b2fbe", "#f5f5f0",
 ];
 
-function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0 }: BitProps) {
+function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0, fontSize = 'clamp(7px, 1.3vw, 13px)' }: BitProps) {
   // Refs track committed state synchronously — never stale
   const committedCharRef  = useRef(char.toUpperCase());
   const committedColorRef = useRef<VestaColor>(color ?? null);
@@ -622,8 +626,8 @@ function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0
       ...bitInnerStyle,
       animation: flipping ? `vb-flip 0.18s ease-in-out` : undefined,
     };
-    const tileFront: React.CSSProperties = { ...bitFaceBase, background: frontBg, border: "0.5px solid #3a3a3a" };
-    const tileBack:  React.CSSProperties = { ...bitFaceBase, background: backBg,  border: "0.5px solid #3a3a3a", transform: "rotateX(180deg)" };
+    const tileFront: React.CSSProperties = { ...bitFaceBase, fontSize, background: frontBg, border: "0.5px solid #3a3a3a" };
+    const tileBack:  React.CSSProperties = { ...bitFaceBase, fontSize, background: backBg,  border: "0.5px solid #3a3a3a", transform: "rotateX(180deg)" };
     return (
       <div style={bitStyle}>
         <div style={tileInner}>
@@ -636,10 +640,12 @@ function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0
 
   const frontStyle: React.CSSProperties = {
     ...bitFrontDefault,
+    fontSize,
     ...(flipping && flashColor ? { background: flashColor, color: flashColor } : {}),
   };
   const backStyle: React.CSSProperties = {
     ...bitBackDefault,
+    fontSize,
     ...(flipping && flashColor ? { background: flashColor, color: flashColor } : {}),
   };
   const innerStyle: React.CSSProperties = {
@@ -662,6 +668,7 @@ function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0
 export default function Vestaboard({
   mode: initialMode = "clock",
   lines: propLines,
+  messageLines,
   dataSource,
   refreshInterval = 30000,
   showControls = true,
@@ -688,6 +695,23 @@ export default function Vestaboard({
   const clockRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const dataRef  = useRef<ReturnType<typeof setInterval> | null>(null);
   const [muted, setMuted] = useState(false);
+  const boardRef  = useRef<HTMLDivElement>(null);
+  const [fontSize, setFontSize] = useState("clamp(7px, 1.3vw, 13px)");
+
+  useEffect(() => {
+    const el = boardRef.current;
+    if (!el) return;
+    const compute = () => {
+      const cellW = (el.clientWidth - 3 * (COLS - 1)) / COLS;
+      const cellH = cellW / 0.72;
+      const size  = Math.round(cellH * 0.55);
+      setFontSize(`${Math.max(6, Math.min(size, 32))}px`);
+    };
+    compute();
+    const ro = new ResizeObserver(compute);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // ── Queue refs ────────────────────────────────────────────────────────────
   // At most one "typing" and one "data" item in the queue at a time.
@@ -862,14 +886,22 @@ export default function Vestaboard({
     if (mode === "clock") {
       startClock();
     } else if (mode === "message") {
-      if (propLines) {
+      // Priority: customText > messageLines > propLines
+      if (customText) {
+        const { lines: evalLines, cellCount } = evaluateInput(customText);
+        setStatus(`${cellCount} / ${ROWS * COLS} cells`);
+        enqueue("typing", evalLines);
+      } else if (messageLines) {
+        enqueue("typing", messageLines.map(line =>
+          line.text !== undefined ? { ...line, text: centerLine(line.text, COLS) } : line
+        ));
+        setStatus("Message");
+      } else if (propLines) {
         enqueue("typing", propLines.map(line =>
           line.text !== undefined ? { ...line, text: centerLine(line.text, COLS) } : line
         ));
         setStatus(`${propLines.length} lines`);
       }
-      // If customText is populated, re-evaluate and enqueue it
-      // (handles clicking Message button while text is in the input)
     } else if (mode === "custom") {
       startDataSource();
     }
@@ -1034,7 +1066,7 @@ export default function Vestaboard({
     <>
       <style>{flipKeyframes}</style>
       <div style={wrapStyle}>
-        <div style={boardStyle}>
+        <div ref={boardRef} style={boardStyle}>
           {grid.map((row, r) => (
             <div key={r} style={rowStyle}>
               {row.map((cell, c) => (
@@ -1045,6 +1077,7 @@ export default function Vestaboard({
                   flipDelay={flipDelays[r]?.[c] ?? 0}
                   direct={directFlip}
                   cycleKey={cycleKeys[r]?.[c] ?? 0}
+                  fontSize={fontSize}
                 />
               ))}
             </div>
@@ -1060,10 +1093,21 @@ export default function Vestaboard({
               </button>
               <button style={mode === "message" ? btnActive : btnBase} onClick={() => {
                 setMode("message");
+                // Priority: customText > messageLines > propLines
                 if (customText) {
                   const { lines, cellCount } = evaluateInput(customText);
                   setStatus(`${cellCount} / ${ROWS * COLS} cells`);
                   enqueue("typing", lines);
+                } else if (messageLines) {
+                  enqueue("typing", messageLines.map(line =>
+                    line.text !== undefined ? { ...line, text: centerLine(line.text, COLS) } : line
+                  ));
+                  setStatus("Message");
+                } else if (propLines) {
+                  enqueue("typing", propLines.map(line =>
+                    line.text !== undefined ? { ...line, text: centerLine(line.text, COLS) } : line
+                  ));
+                  setStatus(`${propLines.length} lines`);
                 }
               }}>
                 Message
@@ -1144,7 +1188,7 @@ export async function weatherDataSource(
  *
  * Refresh recommendation: no faster than every 2–3 minutes — OpenSky's
  * anonymous tier allows 400 credits/day, shared across all visitors through
- * the proxy. Use refreshInterval={120000} or higher.
+ * the proxy. Use refreshInterval={180000} or higher.
  *
  * @param lat      Center latitude of the bounding box
  * @param lon      Center longitude of the bounding box
@@ -1251,9 +1295,23 @@ export function rotatingMessagesSource(messages: string[]): () => Promise<Vestab
 //   <Vestaboard
 //     mode="custom"
 //     dataSource={() => openSkyDataSource(40.7128, -74.0060, 150, "/api/opensky")}
-//     refreshInterval={120000}
+//     refreshInterval={180000}
 //     locationLabel="NEW YORK NY"
 //   />
+//
+// Live data with a default message shown when switching to message mode:
+//   <Vestaboard
+//     mode="custom"
+//     dataSource={() => openSkyDataSource(40.7128, -74.0060, 150, "/api/opensky")}
+//     messageLines={[{ text: "FLIGHT TRACKER" }, { text: "CLICK LIVE DATA" }]}
+//     refreshInterval={180000}
+//     locationLabel="NEW YORK NY"
+//   />
+//
+// messageLines priority when entering message mode:
+//   1. Text currently in the input field (if any)
+//   2. messageLines prop (if provided)
+//   3. lines prop (if provided)
 //
 // Toggle sound programmatically (e.g. from a parent component):
 //   import { toggleFlapSound } from "./Vestaboard";
