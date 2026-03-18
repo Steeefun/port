@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import Portfolio from '../pages/projects/Portfolio';
 import QRForm from '../pages/projects/QRForm';
-import Vestaboard from '../pages/projects/Vestaboard';
+import Vesta from '../pages/projects/Vesta';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -37,7 +37,7 @@ const NAV_DATA: NavGroup[] = [
       {
       	title: "Vestaboard Simulator",
 		body: (
-			<Vestaboard/>
+			<Vesta/>
 		),
 	  },
 	  {
