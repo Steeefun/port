@@ -61,15 +61,15 @@ const ROWS = 6;
 // 69 characters total — covers every key on a standard keyboard.
 const CHARSET = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`{|}~";
 
-// Official Vestaboard color tile hex values
+// Vestaboard color tile values at 50% saturation
 const COLOR_STYLES: Record<NonNullable<VestaColor>, React.CSSProperties> = {
-  red:    { background: "#ff4500", color: "#ff4500" },
-  orange: { background: "#ff8c00", color: "#ff8c00" },
-  yellow: { background: "#ffd700", color: "#ffd700" },
-  green:  { background: "#00a550", color: "#00a550" },
-  blue:   { background: "#0066cc", color: "#0066cc" },
-  violet: { background: "#7b2fbe", color: "#7b2fbe" },
-  white:  { background: "#f5f5f0", color: "#f5f5f0" },
+  red:    { background: "#bf6240", color: "#bf6240" },
+  orange: { background: "#bf8640", color: "#bf8640" },
+  yellow: { background: "#bfab40", color: "#bfab40" },
+  green:  { background: "#297c51", color: "#297c51" },
+  blue:   { background: "#336699", color: "#336699" },
+  violet: { background: "#79539a", color: "#79539a" },
+  white:  { background: "#f4f4f1", color: "#f4f4f1" },
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -392,7 +392,7 @@ export function toggleFlapSound(enabled?: boolean): boolean {
 
 // Colors flashed mid-flip in cycling mode, sampled randomly each flip
 const FLIP_COLORS: string[] = [
-  "#ff4500", "#ff8c00", "#ffd700", "#00a550", "#0066cc", "#7b2fbe", "#f5f5f0",
+  "#bf6240", "#bf8640", "#bfab40", "#297c51", "#336699", "#79539a", "#f4f4f1",
 ];
 
 function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0, fontSize = 'clamp(7px, 1.3vw, 13px)' }: BitProps) {
@@ -1111,10 +1111,10 @@ export default function Vestaboard({
           <>
             <div style={separatorStyle} />
             <div style={controlsStyle}>
-              <button style={mode === "clock" ? btnActive : btnBase} onClick={() => setMode("clock")}>
+              <button className="cursor-target"style={mode === "clock" ? btnActive : btnBase} onClick={() => setMode("clock")}>
                 Clock
               </button>
-              <button style={mode === "message" ? btnActive : btnBase} onClick={() => {
+              <button className="cursor-target"style={mode === "message" ? btnActive : btnBase} onClick={() => {
                 setMode("message");
                 // Priority: customText > messageLines > propLines
                 if (customText) {
@@ -1136,11 +1136,11 @@ export default function Vestaboard({
                 Message
               </button>
               {dataSource && (
-                <button style={mode === "custom" ? btnActive : btnBase} onClick={() => setMode("custom")}>
+                <button className="cursor-target"style={mode === "custom" ? btnActive : btnBase} onClick={() => setMode("custom")}>
                   Live data
                 </button>
               )}
-              <button style={btnBase} onClick={handleMuteToggle} title="Toggle flap sound">
+              <button className="cursor-target"style={btnBase} onClick={handleMuteToggle} title="Toggle flap sound">
                 {muted ? "🔇" : "🔊"}
               </button>
               <input
