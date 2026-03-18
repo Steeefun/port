@@ -44,7 +44,7 @@ import Vestaboard, { openSkyDataSource } from "../../component/Vestaboard";
 export default function Vesta() {
   return (
     <>
-	  <Vestaboard
+      <Vestaboard
         mode="custom"
         dataSource={() => openSkyDataSource(40.7128, -74.0060, 150)}
         refreshInterval={180000}

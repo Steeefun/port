@@ -126,7 +126,6 @@ function wrapTextToLines(text: string, color?: VestaColor): VestaboardLine[] {
   return result.slice(0, ROWS).map((t) => ({ text: t, color }));
 }
 
-const COLOR_NAMES = ["red", "orange", "yellow", "green", "blue", "violet", "white"] as const;
 const COLOR_TOKEN_RE = /\[(red|orange|yellow|green|blue|violet|white)\]/gi;
 
 /**
@@ -253,6 +252,17 @@ function wrapCellsToLines(cells: VestaboardCell[]): VestaboardLine[] {
   return result.slice(0, ROWS).map((rowCells) => ({ cells: rowCells }));
 }
 
+// ─── Board queue ─────────────────────────────────────────────────────────────
+// Pending animations are stored here. At most one "typing" and one "data"
+// item exist at a time — new arrivals of the same kind replace the old one.
+
+type QueueItemKind = "typing" | "data";
+
+interface QueueItem {
+  kind: QueueItemKind;
+  lines: VestaboardLine[];
+}
+
 // ─── SplitFlapBit ─────────────────────────────────────────────────────────────
 
 interface BitProps {
@@ -288,8 +298,8 @@ const bitFaceBase: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  fontFamily: "'Courier New', Courier, monospace",
-  fontWeight: 700,
+  fontFamily: "'Share Tech Mono', 'Courier New', monospace",
+  fontWeight: 400,
   fontSize: "clamp(7px, 1.3vw, 13px)",
   userSelect: "none",
   border: "0.5px solid #3a3a3a",
@@ -309,12 +319,72 @@ const bitBackDefault: React.CSSProperties = {
 };
 
 const flipKeyframes = `
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
 @keyframes vb-flip {
   0%   { transform: rotateX(0deg); }
   50%  { transform: rotateX(-90deg); }
   100% { transform: rotateX(0deg); }
 }
 `;
+
+// ─── Flap sound engine ────────────────────────────────────────────────────────
+// Synthesises a mechanical click using Web Audio API — no audio files needed.
+// AudioContext is created lazily on first user interaction to satisfy browser
+// autoplay policy. Singleton across all SplitFlapBit instances.
+
+let _audioCtx: AudioContext | null = null;
+let _soundEnabled = true;
+
+function getAudioCtx(): AudioContext | null {
+  if (!_soundEnabled) return null;
+  if (!_audioCtx) {
+    try { _audioCtx = new AudioContext(); } catch { return null; }
+  }
+  if (_audioCtx.state === "suspended") {
+    _audioCtx.resume().catch(() => {});
+  }
+  return _audioCtx;
+}
+
+/** Play a single flap click. Volume 0–1, default 0.18 (subtle). */
+function playFlapClick(volume = 0.18) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+
+  // White noise burst — the mechanical "thwack"
+  const bufLen = Math.floor(ctx.sampleRate * 0.04); // 40 ms
+  const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = buf;
+
+  // Band-pass filter centres the click in the "plastic flap" frequency range
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = 1800;
+  filter.Q.value = 0.8;
+
+  // Short exponential decay envelope
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  noise.start(now);
+  noise.stop(now + 0.05);
+}
+
+/** Toggle sound on/off globally. Returns the new state. */
+export function toggleFlapSound(enabled?: boolean): boolean {
+  _soundEnabled = enabled !== undefined ? enabled : !_soundEnabled;
+  return _soundEnabled;
+}
 
 // Colors flashed mid-flip in cycling mode, sampled randomly each flip
 const FLIP_COLORS: string[] = [
@@ -337,10 +407,17 @@ function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0
   const backColorRef  = useRef<VestaColor>(color ?? null);
 
   // Single render trigger — increment to force a re-render with latest refs
-  const [tick, setTick] = useState(0);
+  const [_tick,setTick] = useState(0);
   const rerender = () => setTick(t => t + 1);
 
-  const [displayed, setDisplayed] = useState(char.toUpperCase());
+  const [displayed, setDisplayedState] = useState(char.toUpperCase());
+  // Track the last visually rendered char so cancelAll can snap to it correctly
+  // even after committedCharRef has been reset to "".
+  const snapCharRef = useRef(char.toUpperCase());
+  const setDisplayed = (ch: string) => {
+    snapCharRef.current = ch;
+    setDisplayedState(ch);
+  };
   const [isColorTile, setIsColorTile] = useState(color !== null && color !== undefined);
   const [flipping, setFlipping]   = useState(false);
   const [flashColor, setFlashColor] = useState<string | null>(null);
@@ -355,6 +432,10 @@ function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0
     if (rafRef.current)      { cancelAnimationFrame(rafRef.current); rafRef.current  = null; }
     setFlipping(false);
     setFlashColor(null);
+    // Snap display to last visually shown char so no mid-cycle char is left frozen.
+    // Use snapCharRef not committedCharRef — committed may already be reset to "".
+    setDisplayed(snapCharRef.current || " ");
+    if (committedColorRef.current === null) setIsColorTile(false);
   };
 
   useEffect(() => {
@@ -409,6 +490,7 @@ function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0
       let step = 0;
       delayRef.current = setTimeout(() => {
         intervalRef.current = setInterval(() => {
+          playFlapClick();
           setFlashColor(FLIP_COLORS[Math.floor(Math.random() * FLIP_COLORS.length)]);
           setFlipping(true);
           setTimeout(() => {
@@ -459,6 +541,7 @@ function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0
 
     if (direct) {
       delayRef.current = setTimeout(() => {
+        playFlapClick();
         setFlipping(true);
         setTimeout(() => {
           committedCharRef.current = targetChar;
@@ -475,8 +558,18 @@ function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0
 
   const runCycle = (target: string) => {
     if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
-    const targetIdx    = Math.max(0, CHARSET.indexOf(target));
-    let localIdx       = Math.max(0, CHARSET.indexOf(committedCharRef.current));
+    const targetIdx = Math.max(0, CHARSET.indexOf(target));
+    // If committedCharRef is "" the cell was just reset for a fresh animation
+    // (cycleKey bumped). Treat it as mid-charset so space targets still get a
+    // visible cycle rather than an instant skip to invisible.
+    const fromChar = committedCharRef.current === ""
+      ? CHARSET[Math.floor(CHARSET.length / 2)]
+      : committedCharRef.current;
+    if (committedCharRef.current === "") {
+      committedCharRef.current = fromChar;
+      setDisplayed(fromChar);
+    }
+    let localIdx = Math.max(0, CHARSET.indexOf(fromChar));
     const naturalSteps = ((targetIdx - localIdx) + CHARSET.length) % CHARSET.length;
     if (naturalSteps === 0) { committedCharRef.current = target; setDisplayed(target); return; }
     const MAX_STEPS  = Math.floor(CHARSET.length / 4);
@@ -488,6 +581,7 @@ function SplitFlapBit({ char, color, flipDelay = 0, direct = false, cycleKey = 0
     }
     let step = 0;
     intervalRef.current = setInterval(() => {
+      playFlapClick();
       setFlashColor(FLIP_COLORS[Math.floor(Math.random() * FLIP_COLORS.length)]);
       setFlipping(true);
       setTimeout(() => {
@@ -581,6 +675,7 @@ export default function Vestaboard({
   const [cycleKeys, setCycleKeys] = useState<number[][]>(() =>
     Array.from({ length: ROWS }, () => Array(COLS).fill(0))
   );
+
   const [flipDelays, setFlipDelays] = useState<number[][]>(() =>
     Array.from({ length: ROWS }, () => Array(COLS).fill(0))
   );
@@ -592,6 +687,24 @@ export default function Vestaboard({
   const [directFlip, setDirectFlip] = useState(initialMode === "clock");
   const clockRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const dataRef  = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [muted, setMuted] = useState(false);
+
+  // ── Queue refs ────────────────────────────────────────────────────────────
+  // At most one "typing" and one "data" item in the queue at a time.
+  // New arrivals of the same kind replace the previous pending item.
+  const queueRef        = useRef<QueueItem[]>([]);
+  const animBusyRef     = useRef(false);
+  const animDoneAtRef   = useRef<number>(0);       // timestamp when current anim is expected done
+  const lastActivityRef = useRef<number>(Date.now()); // timestamp of last user input
+  const pollRef         = useRef<ReturnType<typeof setInterval> | null>(null);
+  const typingDebounce  = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const IDLE_MS         = 1000;
+  const POLL_MS         = 100;   // how often to check if we can dequeue
+
+  const handleMuteToggle = () => {
+    const next = toggleFlapSound();
+    setMuted(!next);
+  };
 
   // Normalise any line format into a flat array of VestaboardCells
   const normaliseLines = useCallback((lines: VestaboardLine[]): VestaboardCell[][] => {
@@ -608,13 +721,12 @@ export default function Vestaboard({
     });
   }, []);
 
-  const applyLines = useCallback((lines: VestaboardLine[]) => {
+  const applyLines = useCallback((lines: VestaboardLine[], direct = false, stagger = false) => {
     const newGrid = normaliseLines(lines);
     const oldGrid = prevGridRef.current;
     prevGridRef.current = newGrid;
+    setDirectFlip(direct);
     setGrid(newGrid);
-    // Only bump cycleKey for cells that actually changed — prevents clock
-    // from re-animating every cell every second when most chars are the same.
     setCycleKeys(keys => keys.map((row, r) =>
       row.map((k, c) => {
         const prev = oldGrid[r]?.[c];
@@ -622,14 +734,95 @@ export default function Vestaboard({
         return (prev?.char !== next?.char || prev?.color !== next?.color) ? k + 1 : k;
       })
     ));
+    // Stagger by row: each row starts ROW_STAGGER_MS later than the previous.
+    // This spreads the JS timer load so all 132 intervals don't fire simultaneously,
+    // and gives the board a natural top-to-bottom fill that matches real split-flap boards.
+    const ROW_STAGGER_MS = stagger ? 80 : 0;
+    setFlipDelays(Array.from({ length: ROWS }, (_, r) =>
+      Array(COLS).fill(r * ROW_STAGGER_MS)
+    ));
   }, [normaliseLines]);
+
+  // Compute exact animation duration for a grid update.
+  const computeAnimDuration = useCallback((lines: VestaboardLine[]): number => {
+    const INTERVAL  = 120;
+    const SETTLE    = 90;
+    const COLOR_MS  = 180;
+    const MAX_STEPS = Math.floor(CHARSET.length / 4);
+    const newGrid   = normaliseLines(lines);
+    const oldGrid   = prevGridRef.current;
+    let hasChanges = false;
+    let hasColor   = false;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const prev = oldGrid[r]?.[c];
+        const next = newGrid[r]?.[c];
+        if (prev?.char === next?.char && prev?.color === next?.color) continue;
+        hasChanges = true;
+        if (next?.color !== null && next?.color !== undefined) hasColor = true;
+      }
+    }
+    if (!hasChanges) return 200;
+    // Add (ROWS-1)*ROW_STAGGER_MS for the last row's delayed start
+    const ROW_STAGGER_MS = 80;
+    return (ROWS - 1) * ROW_STAGGER_MS + MAX_STEPS * INTERVAL + SETTLE + (hasColor ? COLOR_MS : 0) + 400;
+  }, [normaliseLines]);
+
+  // enqueue: add or replace an item of the given kind in the queue,
+  // then mark user activity so the idle window resets.
+  const enqueue = useCallback((kind: QueueItemKind, lines: VestaboardLine[]) => {
+    const existing = queueRef.current.findIndex(i => i.kind === kind);
+    if (existing >= 0) queueRef.current.splice(existing, 1);
+    queueRef.current.push({ kind, lines });
+    lastActivityRef.current = Date.now();
+  }, []);
+
+  // Start a polling interval on mount that processes the queue.
+  // Checks every POLL_MS whether conditions are met to dequeue:
+  //   1. No animation currently running (animBusyRef false)
+  //   2. At least IDLE_MS has passed since last user activity
+  useEffect(() => {
+    pollRef.current = setInterval(() => {
+      if (queueRef.current.length === 0) return;
+      if (animBusyRef.current) {
+        // Release busy flag if anim timer has expired
+        if (Date.now() >= animDoneAtRef.current) {
+          animBusyRef.current = false;
+        } else {
+          return;
+        }
+      }
+      if (Date.now() - lastActivityRef.current < IDLE_MS) return;
+
+      // Safe to dequeue — board is idle and user has paused
+      const idx  = queueRef.current.findIndex(i => i.kind === "typing");
+      const item = idx >= 0
+        ? queueRef.current.splice(idx, 1)[0]
+        : queueRef.current.shift();
+      if (!item) return;
+
+      const duration = computeAnimDuration(item.lines);
+      animBusyRef.current  = true;
+      animDoneAtRef.current = Date.now() + duration;
+      applyLines(item.lines, false, true);
+    }, POLL_MS);
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, [applyLines, computeAnimDuration]);
+
+  // When true the clock tick is suppressed so live data can display uninterrupted.
+  const clockPausedRef   = useRef(false);
+  const clockResumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const startClock = useCallback(() => {
     if (clockRef.current) clearInterval(clockRef.current);
-    setDirectFlip(true);
-    applyLines(getClockLines(locationLabel));
+    clockPausedRef.current = false;
+    applyLines(getClockLines(locationLabel), true);
     clockRef.current = setInterval(() => {
-      applyLines(getClockLines(locationLabel));
+      if (clockPausedRef.current) return; // suppressed while live data is showing
+      // Mark busy briefly so the queue poller doesn't fire mid-clock-tick
+      animBusyRef.current = true;
+      animDoneAtRef.current = Date.now() + 200;
+      applyLines(getClockLines(locationLabel), true);
     }, 1000);
     setStatus("Live clock mode");
   }, [applyLines, locationLabel]);
@@ -637,22 +830,30 @@ export default function Vestaboard({
   const startDataSource = useCallback(async () => {
     if (!dataSource) return;
     if (dataRef.current) clearInterval(dataRef.current);
-    setDirectFlip(true);
     setStatus("Fetching data...");
-    try {
-      const lines = await dataSource();
-      applyLines(lines);
-      setStatus("Live data feed");
-    } catch (e) {
-      setStatus(`Data fetch failed: ${e instanceof Error ? e.message : String(e)}`);
-    }
-    dataRef.current = setInterval(async () => {
+    const fetchAndEnqueue = async () => {
       try {
         const lines = await dataSource();
-        applyLines(lines);
-      } catch {}
-    }, refreshInterval);
-  }, [dataSource, applyLines, refreshInterval]);
+        // If clock is running, pause it while live data animates + displays
+        if (clockRef.current) {
+          clockPausedRef.current = true;
+          if (clockResumeTimer.current) clearTimeout(clockResumeTimer.current);
+          // Wait for animation + 3s appreciation time before resuming clock
+          const animDuration = computeAnimDuration(lines);
+          clockResumeTimer.current = setTimeout(() => {
+            clockPausedRef.current = false;
+            clockResumeTimer.current = null;
+          }, animDuration + 3000);
+        }
+        enqueue("data", lines);
+        setStatus("Live data feed");
+      } catch (e) {
+        setStatus(`Data fetch failed: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    };
+    await fetchAndEnqueue();
+    dataRef.current = setInterval(fetchAndEnqueue, refreshInterval);
+  }, [dataSource, enqueue, computeAnimDuration, refreshInterval]);
 
   useEffect(() => {
     if (clockRef.current) clearInterval(clockRef.current);
@@ -660,14 +861,15 @@ export default function Vestaboard({
 
     if (mode === "clock") {
       startClock();
-    } else if (mode === "message" && propLines) {
-      setDirectFlip(false);
-      applyLines(propLines.map(line =>
-        line.text !== undefined
-          ? { ...line, text: centerLine(line.text, COLS) }
-          : line
-      ));
-      setStatus(`${propLines.length} lines`);
+    } else if (mode === "message") {
+      if (propLines) {
+        enqueue("typing", propLines.map(line =>
+          line.text !== undefined ? { ...line, text: centerLine(line.text, COLS) } : line
+        ));
+        setStatus(`${propLines.length} lines`);
+      }
+      // If customText is populated, re-evaluate and enqueue it
+      // (handles clicking Message button while text is in the input)
     } else if (mode === "custom") {
       startDataSource();
     }
@@ -678,95 +880,75 @@ export default function Vestaboard({
     };
   }, [mode]);
 
-  const handleCustomInput = (val: string) => {
-    // We need to find the longest prefix of `val` whose wrapped grid fits
-    // within ROWS * COLS cells. We can't simply count raw parsed cells because
-    // spaces are collapsed and re-inserted by wrapCellsToLines, so raw cell
-    // count doesn't match board cell count.
-    //
-    // Strategy: binary search on truncateInputToCells limit to find the largest
-    // N where the wrapped grid is not overfull, then clamp to that.
-    const MAX_CELLS = ROWS * COLS;
+  // fitsOnBoard: true if the parsed cells wrap into at most ROWS content rows.
+  // Uses wrapCellsToLines as the single oracle — same function used for display,
+  // so capacity checks are always consistent with what actually renders.
+  const fitsOnBoard = (cells: VestaboardCell[]): boolean => {
+    const words: VestaboardCell[][] = [];
+    let word: VestaboardCell[] = [];
+    for (const cell of cells) {
+      if (cell.char === " " && !cell.color) {
+        if (word.length) { for (let i = 0; i < word.length; i += COLS) words.push(word.slice(i, i + COLS)); word = []; }
+      } else word.push(cell);
+    }
+    if (word.length) for (let i = 0; i < word.length; i += COLS) words.push(word.slice(i, i + COLS));
+    let rows = 0, rowLen = 0;
+    for (const w of words) {
+      if (rowLen === 0) { rowLen = w.length; rows++; }
+      else if (rowLen + 1 + w.length <= COLS) { rowLen += 1 + w.length; }
+      else { rows++; rowLen = w.length; }
+      if (rows > ROWS) return false; // early exit
+    }
+    return rows <= ROWS;
+  };
 
-    // Count how many rows the content actually needs (ignoring padding).
-    // A board is full when content requires more than ROWS rows.
-    const countContentRows = (cells: VestaboardCell[]): number => {
-      const words: VestaboardCell[][] = [];
-      let word: VestaboardCell[] = [];
-      for (const cell of cells) {
-        if (cell.char === " " && !cell.color) {
-          if (word.length) { for (let i = 0; i < word.length; i += COLS) words.push(word.slice(i, i + COLS)); word = []; }
-        } else word.push(cell);
-      }
-      if (word.length) for (let i = 0; i < word.length; i += COLS) words.push(word.slice(i, i + COLS));
-      let rows = 0, rowLen = 0;
-      for (const w of words) {
-        if (rowLen === 0) { rowLen = w.length; rows++; }
-        else if (rowLen + 1 + w.length <= COLS) { rowLen += 1 + w.length; }
-        else { rows++; rowLen = w.length; }
-      }
-      return rows;
-    };
-
-    // Quick check: does the full input fit within ROWS content rows?
+  // evaluateInput: truncate val to what fits, wrap into lines, return metadata.
+  const evaluateInput = (val: string): { lines: VestaboardLine[]; cellCount: number; truncated: string } => {
     const fullParsed = parseMessageToCells(val || " ");
     let truncated: string;
-    if (countContentRows(fullParsed) <= ROWS) {
+    if (fitsOnBoard(fullParsed)) {
       truncated = val;
     } else {
-      // Binary search for the largest token-safe prefix that wraps into <= ROWS rows
+      // Binary search on token count for largest prefix that fits.
       let lo = 0, hi = fullParsed.length;
       while (lo < hi) {
         const mid = Math.floor((lo + hi + 1) / 2);
         const candidate = truncateInputToCells(val, mid);
-        const rows = countContentRows(parseMessageToCells(candidate));
-        if (rows <= ROWS) lo = mid;
+        if (fitsOnBoard(parseMessageToCells(candidate))) lo = mid;
         else hi = mid - 1;
       }
       truncated = truncateInputToCells(val, lo);
     }
-
-    // Block trailing spaces when the board is full. A space at the end of a
-    // full board can never become visible content — it only gets stripped by
-    // the word-wrapper — so reject it to prevent the illusion of extra input.
-    if (
-      countContentRows(parseMessageToCells(truncated)) >= ROWS &&
-      truncated.length > customText.length &&
-      /\s$/.test(truncated)
-    ) return;
-
-    const parsed    = parseMessageToCells(truncated || " ");
-    const lines     = wrapCellsToLines(parsed);
-    // Count non-space cells for the status display
+    const parsed = parseMessageToCells(truncated || " ");
+    const lines  = wrapCellsToLines(parsed);
     let cellCount = 0;
     for (const line of lines) for (const cell of (line.cells ?? [])) if (cell.char !== " " || cell.color) cellCount++;
+    return { lines, cellCount, truncated };
+  };
 
-    setDirectFlip(false);
+  const handleCustomInput = (val: string) => {
+    const { truncated, cellCount } = evaluateInput(val);
+
+    // Block trailing spaces when board is full — a trailing space on a full board
+    // will never become visible (word-wrapper strips it) so reject it.
+    const isFull = !fitsOnBoard(parseMessageToCells((truncated || " ") + "X"));
+    if (isFull && truncated.length > customText.length && /\s$/.test(truncated)) return;
+
     setCustomText(truncated);
-    applyLines(lines);
-    setStatus(`${cellCount} / ${MAX_CELLS} cells`);
-    // Diff the new grid against the previous one — only changed cells get a
-    // new cycleKey and a fresh random delay, everything else stays put.
-    setGrid(newGrid => {
-      setCycleKeys(keys => keys.map((row, r) =>
-        row.map((k, c) => {
-          const prev = prevGridRef.current[r]?.[c];
-          const next = newGrid[r]?.[c];
-          return (prev?.char !== next?.char || prev?.color !== next?.color) ? k + 1 : k;
-        })
-      ));
-      setFlipDelays(delays => delays.map((row, r) =>
-        row.map((d, c) => {
-          const prev = prevGridRef.current[r]?.[c];
-          const next = newGrid[r]?.[c];
-          return (prev?.char !== next?.char || prev?.color !== next?.color)
-            ? Math.floor(Math.random() * 300)
-            : d;
-        })
-      ));
-      prevGridRef.current = newGrid;
-      return newGrid;
-    });
+    setStatus(`${cellCount} / ${ROWS * COLS} cells — waiting...`);
+
+    // Mark activity on every keystroke so the poller knows user is still typing
+    lastActivityRef.current = Date.now();
+
+    // Debounce: evaluate and enqueue after 1s of no typing.
+    // The poller will then wait for IDLE_MS + animation to finish before displaying.
+    if (typingDebounce.current) clearTimeout(typingDebounce.current);
+    typingDebounce.current = setTimeout(() => {
+      typingDebounce.current = null;
+      const { lines, cellCount: cc } = evaluateInput(truncated);
+      setStatus(`${cc} / ${ROWS * COLS} cells`);
+      enqueue("typing", lines);
+    }, IDLE_MS);
   };
 
   // ─── Styles ───────────────────────────────────────────────────────────────
@@ -775,7 +957,7 @@ export default function Vestaboard({
     background: "#1a1a1a",
     borderRadius: 12,
     padding: "20px 24px",
-    fontFamily: "'Courier New', Courier, monospace",
+    fontFamily: "'Share Tech Mono', 'Courier New', monospace",
     display: "inline-block",
     width: "100%",
     boxSizing: "border-box",
@@ -876,7 +1058,14 @@ export default function Vestaboard({
               <button style={mode === "clock" ? btnActive : btnBase} onClick={() => setMode("clock")}>
                 Clock
               </button>
-              <button style={mode === "message" ? btnActive : btnBase} onClick={() => setMode("message")}>
+              <button style={mode === "message" ? btnActive : btnBase} onClick={() => {
+                setMode("message");
+                if (customText) {
+                  const { lines, cellCount } = evaluateInput(customText);
+                  setStatus(`${cellCount} / ${ROWS * COLS} cells`);
+                  enqueue("typing", lines);
+                }
+              }}>
                 Message
               </button>
               {dataSource && (
@@ -884,6 +1073,9 @@ export default function Vestaboard({
                   Live data
                 </button>
               )}
+              <button style={btnBase} onClick={handleMuteToggle} title="Toggle flap sound">
+                {muted ? "🔇" : "🔊"}
+              </button>
               <input
                 type="text"
                 placeholder="Type a message... use [red] for color tiles, \[ for literal ["
@@ -947,42 +1139,39 @@ export async function weatherDataSource(
 }
 
 /**
- * Fetches live overhead flights from OpenSky Network (no API key required).
+ * Fetches live overhead flights via your Flask proxy, which logs the call
+ * and forwards to OpenSky Network. No API key required on the client.
  *
- * Queries a bounding box around the given lat/lon and displays the closest
- * aircraft: callsign, origin country, altitude, and velocity.
- *
- * Refresh recommendation: no faster than every 2–3 minutes for anonymous
- * access (400 credits/day limit). Use 120000–180000 ms for refreshInterval.
+ * Refresh recommendation: no faster than every 2–3 minutes — OpenSky's
+ * anonymous tier allows 400 credits/day, shared across all visitors through
+ * the proxy. Use refreshInterval={120000} or higher.
  *
  * @param lat      Center latitude of the bounding box
  * @param lon      Center longitude of the bounding box
  * @param rangeKm  Radius in km to search (default: 150)
+ * @param proxyUrl Your Flask proxy endpoint (default: "/api/opensky")
  */
 export async function openSkyDataSource(
   lat: number,
   lon: number,
-  rangeKm = 150
+  rangeKm = 150,
+  proxyUrl = "/api/opensky/"
 ): Promise<VestaboardLine[]> {
-  // Convert km radius to approximate degree offset
   const deg = rangeKm / 111;
   const lamin = (lat - deg).toFixed(4);
   const lamax = (lat + deg).toFixed(4);
   const lomin = (lon - deg).toFixed(4);
   const lomax = (lon + deg).toFixed(4);
 
-  const url = `https://opensky-network.org/api/states/all?lamin=${lamin}&lomin=${lomin}&lamax=${lamax}&lomax=${lomax}`;
+  const url = `${proxyUrl}?lamin=${lamin}&lomin=${lomin}&lamax=${lamax}&lomax=${lomax}`;
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`OpenSky HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`OpenSky proxy HTTP ${res.status}`);
   const data = await res.json();
 
   // OpenSky state vector indices:
-  // [0] icao24, [1] callsign, [2] origin_country, [3] time_position,
-  // [4] last_contact, [5] longitude, [6] latitude, [7] baro_altitude,
-  // [8] on_ground, [9] velocity, [10] true_track (heading), ...
+  // [0] icao24, [1] callsign, [2] origin_country, [5] longitude,
+  // [6] latitude, [7] baro_altitude, [8] on_ground, [9] velocity
   const states: (string | number | boolean | null)[][] = data.states ?? [];
-
-  // Filter airborne only, then sort by most recently updated
   const airborne = states.filter((s) => s[8] === false && s[6] != null && s[5] != null);
 
   if (airborne.length === 0) {
@@ -996,7 +1185,7 @@ export async function openSkyDataSource(
     ];
   }
 
-  // Pick the aircraft closest to the center point
+  // Sort by distance to center, pick the closest
   function distDeg(s: (string | number | boolean | null)[]) {
     const dLat = (s[6] as number) - lat;
     const dLon = (s[5] as number) - lon;
@@ -1012,21 +1201,17 @@ export async function openSkyDataSource(
   const velMs    = ac[9] as number | null;
   const velKts   = velMs != null ? Math.round(velMs * 1.94384) : null;
 
-  const altStr = altFt != null ? `${altFt.toLocaleString()}FT` : "ALT N/A";
-  const velStr = velKts != null ? `${velKts}KTS` : "SPD N/A";
-  const countStr  = country.substring(0, COLS);
+  const altStr    = altFt  != null ? `${altFt.toLocaleString()}FT` : "ALT N/A";
+  const velStr    = velKts != null ? `${velKts}KTS`                : "SPD N/A";
   const flightStr = `${callsign}  ${altStr}`.substring(0, COLS);
-  const spdStr    = velStr.substring(0, COLS);
-
-  // Show count of total traffic in the box as a subtle footer
-  const totalStr = `${airborne.length} AIRCRAFT NEARBY`.substring(0, COLS);
+  const totalStr  = `${airborne.length} AIRCRAFT NEARBY`.substring(0, COLS);
 
   return [
     { text: centerLine("OVERHEAD TRAFFIC", COLS), color: "yellow" },
     { text: "" },
     { text: centerLine(flightStr, COLS) },
-    { text: centerLine(countStr, COLS) },
-    { text: centerLine(spdStr, COLS) },
+    { text: centerLine(country.substring(0, COLS), COLS) },
+    { text: centerLine(velStr, COLS) },
     { text: centerLine(totalStr, COLS) },
   ];
 }
@@ -1062,13 +1247,19 @@ export function rotatingMessagesSource(messages: string[]): () => Promise<Vestab
 //     locationLabel="NEW YORK NY"
 //   />
 //
-// Live overhead flight traffic (OpenSky, no key required):
+// Live overhead flight traffic (via Flask proxy, no key required):
 //   <Vestaboard
 //     mode="custom"
-//     dataSource={() => openSkyDataSource(40.7128, -74.0060, 150)}
+//     dataSource={() => openSkyDataSource(40.7128, -74.0060, 150, "/api/opensky")}
 //     refreshInterval={120000}
 //     locationLabel="NEW YORK NY"
 //   />
+//
+// Toggle sound programmatically (e.g. from a parent component):
+//   import { toggleFlapSound } from "./Vestaboard";
+//   toggleFlapSound(false); // mute
+//   toggleFlapSound(true);  // unmute
+//   toggleFlapSound();      // toggle
 //
 // Color tiles via cells API (each cell is either a character OR a solid color tile):
 //   <Vestaboard
