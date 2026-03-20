@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useCallback, useMemo } from 'react';
 import { gsap } from 'gsap';
 import './TargetCursor.css';
+import { playHoverSound, playClickSound } from './cyberpunkSounds';
 
 export interface TargetCursorProps {
   targetSelector?: string;
@@ -139,6 +140,7 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
       if (!dotRef.current) return;
       gsap.to(dotRef.current, { scale: 1, duration: 0.3 });
       gsap.to(cursorRef.current, { scale: 1, duration: 0.2 });
+      if (isActiveRef.current) playClickSound();
     };
 
     window.addEventListener('mousedown', mouseDownHandler);
@@ -164,6 +166,8 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
         clearTimeout(resumeTimeout);
         resumeTimeout = null;
       }
+
+      playHoverSound();
 
       activeTarget = target;
       const corners = Array.from(cornersRef.current);

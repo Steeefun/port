@@ -36,6 +36,7 @@
   white-space: nowrap;
   font-weight: 400;
   font-size: 4vh;
+  transform: skewX(-4deg);
 }
 
 .menu__item-link:hover {
@@ -61,6 +62,7 @@
   height: 100%;
   width: 100%;
   overflow: hidden;
+  transform: skewX(-4deg);
 }
 
 .marquee__inner {

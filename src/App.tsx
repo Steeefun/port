@@ -10,6 +10,7 @@ import TargetCursor from './component/TargetCursor';
 
 //Page imports
 import './App.css';
+import PageLayout from './component/PageLayout';
 import Home from './pages/Home';
 import About from './pages/About';
 import Projects from './pages/projects/Projects';
@@ -72,6 +73,7 @@ export default function App() {
 					mixBlendMode="screen"
 					quality="high"
 				/>
+				<PageLayout/>
 			</div>
 			<div className="pageDiv">
 				<BrowserRouter>

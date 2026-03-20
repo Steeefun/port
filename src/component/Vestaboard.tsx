@@ -351,7 +351,7 @@ function getAudioCtx(): AudioContext | null {
 }
 
 /** Play a single flap click. Volume 0–1, default 0.18 (subtle). */
-function playFlapClick(volume = 0.18) {
+function playFlapClick(volume = 0.09) {
   const ctx = getAudioCtx();
   if (!ctx) return;
 

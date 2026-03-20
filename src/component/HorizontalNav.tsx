@@ -159,6 +159,7 @@ const styles = `
   display: flex;
   align-items: center;
   gap: 5px;
+  transform: skewX(-4deg);
 }
 
 .hn-top:hover,
