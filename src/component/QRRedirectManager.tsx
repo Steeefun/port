@@ -14,6 +14,7 @@ const PRESETS = [
 
 export default function QRRedirectManager() {
   const [authorized, setAuthorized] = useState<boolean | null>(null); // null = checking
+  const [targ, setTarg] = useState("qr_value");
   const [current, setCurrent] = useState("");
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -29,11 +30,11 @@ export default function QRRedirectManager() {
   // Load current target once authorized
   useEffect(() => {
     if (!authorized) return;
-    fetch(`${API}/target/`, { credentials: "include" })
+    fetch(`${API}/target/?target=${targ}`, { credentials: "include" })
       .then((r) => r.json())
-      .then((d) => { setCurrent(d.target); setInput(d.target); })
+      .then((d) => { setTarg(d.target), setCurrent(d.value); setInput(d.value); })
       .catch(() => setError("Could not reach server."));
-  }, [authorized]);
+  }, [authorized,targ])
 
   const save = useCallback(async () => {
     setStatus("saving");
@@ -43,11 +44,11 @@ export default function QRRedirectManager() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target: input }),
+        body: JSON.stringify({ target: targ, value: input }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error ?? "Unknown error");
-      setCurrent(d.target);
+      setCurrent(d.value);
       setStatus("saved");
       setTimeout(() => setStatus("idle"), 2000);
     } catch (e: any) {
@@ -63,6 +64,13 @@ export default function QRRedirectManager() {
     <main style={{ maxWidth: 520, margin: "60px auto", padding: "0 16px" }}>
       <h2 className="qr-heading">QR Redirect Manager</h2>
 
+	  <p style={{ fontSize: 13, color: "#bbb", marginBottom: 24 }}>
+        Current target:{" "}
+		<input
+		  contentEditable
+		  value={targ}
+		  onChange={(e) => setTarg(e.target.value)} />
+      </p>
       <p style={{ fontSize: 13, color: "#bbb", marginBottom: 24 }}>
         Currently pointing to:{" "}
         <code className="cursor-target" style={{ background: "#3b3b3b", color: "#ff7ac8", padding: "2px 6px", borderRadius: 4 }}>{current || "—"}</code>

@@ -472,7 +472,7 @@ export default function About() {
             style={{ borderRadius: 16 }}
           >
             <ProfileCard className="cursor-target"
-              name="Stephen Siu"
+              name="Who Am I?"
               title="Just a guy with too many hobbies"
               handle="steefunshoe"
               status="I exist"
