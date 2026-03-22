@@ -65,25 +65,30 @@ export default function ConfigManager() {
       <h2>Config Manager</h2>
 
 	  <p style={{ fontSize: 13, color: "#bbb", marginBottom: 24 }}>
-        Current target:{" "}
+        Current target:<br/>
 		<input
 		  contentEditable
 		  value={targ}
 		  onChange={(e) => setTarg(e.target.value)}
-		  style={{ width: `${Math.max(targ.length + 2, 4)}ch`, textAlign: "center" }}
-		  />{" "}
-		<button onClick={async () => {
-		  const res = await fetch(`${API}/target/`, {
-			method: "DELETE",
-			credentials: "include",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ "target": targ }),
-		  });
-		  if (res.ok) {
-		  	setTarg('')
-		  }
-		}}>
-		  X
+		  style={{ width: `${Math.max(targ.length + 2, 4)}ch`, textAlign: "center", marginBottom:6 }}
+		  />
+		<br/>
+		<button
+		  className="cursor-target btn-eva"
+	   	  onClick={async () => {
+			const res = await fetch(`${API}/target/`, {
+			  method: "DELETE",
+  			  credentials: "include",
+  			  headers: { "Content-Type": "application/json" },
+  			  body: JSON.stringify({ "target": targ }),
+  			});
+  			if (res.ok) {
+			  setTarg('')
+			}
+		  }}
+  		  style={{ fontSize: 12, padding: "4px 10px", flex: "0 0 calc(25% - 8px)" }}
+		>
+		  Drop Target
 		</button>
       </p>
       <p style={{ fontSize: 13, color: "#bbb", marginBottom: 24 }}>
