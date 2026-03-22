@@ -1,4 +1,4 @@
-import QRRedirectManager from "../../component/QRRedirectManager";
+import ConfigManager from "../../component/ConfigManager";
 import Vestaboard, { openSkyDataSource } from "../../component/Vestaboard";
 
 export default function Vesta() {
@@ -19,7 +19,7 @@ export default function Vesta() {
         refreshInterval={180000}
         locationLabel="NEW YORK NY"
       />
-      <QRRedirectManager />
+      <ConfigManager />
     </>
   );
 }

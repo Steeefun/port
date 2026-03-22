@@ -12,9 +12,9 @@ const PRESETS = [
   { label: "Plain Text",       value: "" },
 ];
 
-export default function QRRedirectManager() {
+export default function ConfigManager() {
   const [authorized, setAuthorized] = useState<boolean | null>(null); // null = checking
-  const [targ, setTarg] = useState("qr_value");
+  const [targ, setTarg] = useState("qr");
   const [current, setCurrent] = useState("");
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -69,7 +69,20 @@ export default function QRRedirectManager() {
 		<input
 		  contentEditable
 		  value={targ}
-		  onChange={(e) => setTarg(e.target.value)} />
+		  onChange={(e) => setTarg(e.target.value)} />{" "}
+		<button onClick={async () => {
+		  const res = await fetch(`${API}/target/`, {
+			method: "DELETE",
+			credentials: "include",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ "target": targ }),
+		  });
+		  if (res.ok) {
+		  	setTarg('')
+		  }
+		}}>
+		  X
+		</button>
       </p>
       <p style={{ fontSize: 13, color: "#bbb", marginBottom: 24 }}>
         Currently pointing to:{" "}
