@@ -62,14 +62,16 @@ export default function ConfigManager() {
 
   return (
     <main style={{ maxWidth: 520, margin: "60px auto", padding: "0 16px" }}>
-      <h2 className="qr-heading">QR Redirect Manager</h2>
+      <h2>Config Manager</h2>
 
 	  <p style={{ fontSize: 13, color: "#bbb", marginBottom: 24 }}>
         Current target:{" "}
 		<input
 		  contentEditable
 		  value={targ}
-		  onChange={(e) => setTarg(e.target.value)} />{" "}
+		  onChange={(e) => setTarg(e.target.value)}
+		  style={{ width: `${Math.max(targ.length + 2, 4)}ch`, textAlign: "center" }}
+		  />{" "}
 		<button onClick={async () => {
 		  const res = await fetch(`${API}/target/`, {
 			method: "DELETE",
