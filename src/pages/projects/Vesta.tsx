@@ -1,24 +1,25 @@
+import { useState, useEffect } from 'react';
 import ConfigManager from "../../component/ConfigManager";
-import Vestaboard, { openSkyDataSource } from "../../component/Vestaboard";
+import Vestaboard, { rotatingMessagesSource } from "../../component/Vestaboard";
 
 export default function Vesta() {
+  const [messageSource, setMessageSource] = useState<string[]>([]);
+
+  useEffect(() => {
+	  fetch('https://api.steefun.com/api/vesta-bank/')
+  	  .then(res => res.json())
+  	  .then(json => setMessageSource(json.data))
+  	  .catch(err => console.error(err));
+  }, []);
+
   return (
     <>
 	  <Vestaboard
-        mode="custom"
-        dataSource={() => openSkyDataSource(40.7128, -74.0060, 150, "https://api.steefun.com/api/opensky")}
-        messageLines={
-		  [
-			{ text: "" },
-			{ text: "Flight Tracker" },
-			{ text: "" },
-			{ text: "Live Data" },
-			{ text: "New York NY" },
-		  ]
-		}
-        refreshInterval={180000}
-        locationLabel="NEW YORK NY"
-      />
+	    mode="custom"
+		dataSource={rotatingMessagesSource(messageSource)}
+		refreshInterval={30000}
+		locationLabel="NEW YORK NY"
+	  />
       <ConfigManager />
     </>
   );

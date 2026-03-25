@@ -1287,11 +1287,19 @@ export async function openSkyDataSource(
  * Rotates through a static list of messages, one per refresh cycle.
  */
 export function rotatingMessagesSource(messages: string[]): () => Promise<VestaboardLine[]> {
-  let idx = 0;
+  let bag: string[] = [];
+
+  function refill() {
+    bag = [...messages];
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+  }
+
   return async () => {
-    const msg = messages[idx % messages.length];
-    idx++;
-    return wrapTextToLines(msg);
+    if (bag.length === 0) refill();
+    return wrapCellsToLines(parseMessageToCells(bag.pop()!));  // both accessible here
   };
 }
 
