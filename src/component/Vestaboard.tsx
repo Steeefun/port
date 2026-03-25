@@ -105,30 +105,6 @@ function getClockLines(locationLabel: string): VestaboardLine[] {
   ];
 }
 
-function wrapTextToLines(text: string, color?: VestaColor): VestaboardLine[] {
-  const words = text.toUpperCase().split(" ");
-  const lines: string[] = [];
-  let current = "";
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= COLS) {
-      current = candidate;
-    } else {
-      if (current) lines.push(centerLine(current, COLS));
-      current = word.substring(0, COLS);
-    }
-  }
-  if (current) lines.push(centerLine(current, COLS));
-  const totalPad = Math.max(0, ROWS - lines.length);
-  const padTop = Math.floor(totalPad / 2);
-  const result: string[] = [
-    ...Array(padTop).fill(""),
-    ...lines,
-    ...Array(ROWS).fill(""),
-  ];
-  return result.slice(0, ROWS).map((t) => ({ text: t, color }));
-}
-
 const COLOR_TOKEN_RE = /\[(red|orange|yellow|green|blue|violet|white)\]/gi;
 
 /**
