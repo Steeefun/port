@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import ElectricBorder from '../component/ElectricBorder';
 import ProfileCard from '../component/ProfileCard';
 
@@ -152,8 +152,8 @@ export default function About() {
 
         .am-root {
           --ink: #0d0c0a;
-          --accent: #c84b2f;
-          --muted: #8a8070;
+          --accent: #8fd08f;
+          --muted: #cccccc;
           --rule: #d9d2c5;
           --card: #ede8df;
           color: var(--ink);
@@ -224,6 +224,7 @@ export default function About() {
           text-transform: uppercase;
           margin-bottom: 1rem;
           animation: fadeUp 0.6s 0.1s both;
+		  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
         }
         .am-role-line {
           font-size: clamp(1rem, 2.2vw, 1.4rem);
@@ -492,51 +493,27 @@ export default function About() {
           <div className="am-portrait-label">Est. 2018</div>
         </div>
         <div className="am-hero-right">
-          <p className="am-eyebrow">Available for work · Based in SF</p>
+          <p className="am-eyebrow">Available for work · Based in PHL</p>
           <h1 className="am-name">Stephen<br />Siu</h1>
           <p className="am-role-line">
             {role}<span className="am-role-cursor" />
           </p>
           <p className="am-bio">
 		    <p>
-			  <br/>
-			  Yup. That's my name. Stephen Siu. Or Steve for short.
+			  Most people call me Steve. Online I generally go by Steefun.
 		    </p>
   			<p>
-			  I'm a recent graduate from Drexel University stationed in Philadelphia. An atypical engineer, I love the programming a
-			</p>
-			<p>
-			  I consider myself a Jack of all Trades. When I'm not making webpages or writing apps to control my house, you'll find
-			</p>
-			<p>
-			  Here's a little more about me if you're interested in the nitty gritty details:<br/>
-  			</p>
-			<p>
-			  Name: Stephen Siu<br/>
-			  Education: Drexel University - B.S. in Computer Science<br/>
-			  Skills:<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;Programming Skills:<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;C, C++, Java, Android, Python<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;Web Development Skills:<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HTML, CSS, PHP, Javascript, Dreamweaver<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;OS Skills:<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Experienced in both Windows and Linux based operating systems<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;Office Skills:<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Microsoft Word, Excel, Powerpoint<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;Editing Software Skills:<br/>
-			  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;After Effects, Audition, Dreamweaver, Fireworks, Illustrator, Photosho
-			  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Premiere Pro, Sony Vegas Pro, Autodesk Maya, Mudbox<br/>
-			</p>
-			<p>
-			  Feel free to browse through my portfolio or look through my projects, both past and in progress. If you would like to
-			</p>
-			<p>
-			  If you would like to contact me regarding work (need a webpage, artwork/miscellaneous commisions, or long term work),
+			  I'll be honest, I just like making things. Cool things. People talk about
+			  form over function or vice versa, but I say, why not both? Things should be
+			  both practical as well as aesthetic. I have a curious mind and highly value
+			  self sufficiency. If I don't know how to do something, I tend to go down
+			  rabbit holes in order to learn — thoroughly, obsessively, until I actually
+		 	  understand it at a deep level.
 			</p>
           </p>
           <div className="am-cta-row">
             <a href="#projects" className="am-btn am-btn-primary">View Work</a>
-            <a href="#contact" className="am-btn am-btn-ghost">Say Hello</a>
+            <NavLink to="/contact" className="am-btn am-btn-ghost">Say Hello</NavLink>
           </div>
         </div>
       </section>
