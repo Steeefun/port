@@ -8,6 +8,7 @@ import { Sling as Hamburger } from 'hamburger-react';
 import FlowingMenu from './component/FlowingMenu';
 import LightPillar from "./component/LightPillar";
 import TargetCursor from './component/TargetCursor';
+import TransitionOverlay from './component/TransitionOverlay';
 
 //Page imports
 import './App.css';
@@ -25,27 +26,30 @@ function PageWrapper({ children, centered = false }: {
     children: React.ReactNode,
     centered?: boolean,
 }) {
+    const [overlayPlaying, setOverlayPlaying] = useState(true);
+
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            style={{
-                width: '100%',
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-            }}
-        >
-            <div style={{
-                margin: centered ? 'auto' : '0',
-                width: '100%',
-                height: centered ? 'auto' : '100%',
-            }}>
-                {children}
-            </div>
-        </motion.div>
+        <>
+            <TransitionOverlay
+                playing={overlayPlaying}
+                onComplete={() => setOverlayPlaying(false)}
+            />
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: overlayPlaying ? 0 : 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                style={{ width: '100%', flex: 1, display: 'flex', flexDirection: 'column' }}
+            >
+                <div style={{
+                    margin: centered ? 'auto' : '0',
+                    width: '100%',
+                    height: centered ? 'auto' : '100%',
+                }}>
+                    {children}
+                </div>
+            </motion.div>
+        </>
     );
 }
 
