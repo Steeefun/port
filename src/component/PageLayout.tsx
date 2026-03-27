@@ -28,7 +28,7 @@ export default function PageLayout() {
 
         :root {
           --primary:        #502864;
-          --primary-lo:     #3a1d4a;
+          --primary-lo:     #b37a00;
           --primary-hi:     #7a3e9a;
           --primary-glow:   rgba(80, 40, 100, 0.4);
           --secondary:      #50c850;

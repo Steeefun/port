@@ -3,36 +3,13 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import ElectricBorder from '../component/ElectricBorder';
 import ProfileCard from '../component/ProfileCard';
 
+import resumeData from '../lib/vendored/resume.yaml';
+
 const roles = ["Designer", "Developer", "Creator", "Thinker"];
 
-const skills = [
-  { name: "React & TypeScript", level: 92 },
-  { name: "UI/UX Design", level: 85 },
-  { name: "Node.js", level: 78 },
-  { name: "Motion & Animation", level: 80 },
-  { name: "Systems Thinking", level: 88 },
-];
+interface SkillEntry { label: string; details: string; }
+const skills: SkillEntry[] = (resumeData?.cv?.sections?.skills ?? []) as SkillEntry[];
 
-const projects = [
-  {
-    title: "Wavelength",
-    description: "Real-time collaborative music production tool built for remote bands.",
-    tags: ["React", "WebSockets", "Web Audio API"],
-    year: "2024",
-  },
-  {
-    title: "Folio OS",
-    description: "A desktop-metaphor portfolio experience with drag-and-drop windows.",
-    tags: ["TypeScript", "Canvas", "Framer Motion"],
-    year: "2023",
-  },
-  {
-    title: "Cartograph",
-    description: "Generative data-map visualizations for urban planning teams.",
-    tags: ["D3.js", "Python", "PostGIS"],
-    year: "2023",
-  },
-];
 
 function useTypewriter(words: string[], speed = 100, pause = 1800) {
   const [display, setDisplay] = useState("");
@@ -127,8 +104,6 @@ function useCrossfadeLoop(src: string, fadeDuration: number) {
 
 export default function About() {
   const role = useTypewriter(roles);
-  const [activeProject, setActiveProject] = useState<number | null>(null);
-  const [scrolled, setScrolled] = useState(false);
   const heroRef = useRef<HTMLDivElement>(null);
 
   const { refA, refB, activeSlot } = useCrossfadeLoop(VIDEO_SRC, FADE_DURATION);
@@ -137,11 +112,6 @@ export default function About() {
 	  navigate('/contact');
   };
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
     <div className="am-root">
@@ -167,11 +137,6 @@ export default function About() {
           display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 2rem;
           padding: 1.25rem 2.5rem;
           transition: background 0.3s, border-bottom 0.3s;
-        }
-        .am-nav.scrolled {
-          background: rgba(245,240,232,0.92);
-          backdrop-filter: blur(8px);
-          border-bottom: 1px solid var(--rule);
         }
         .am-nav-logo {
           font-family: 'Rajdhani', sans-serif;
@@ -255,9 +220,10 @@ export default function About() {
           transition: transform 0.15s, box-shadow 0.15s;
           text-decoration: none; display: inline-block;
         }
-        .am-btn:hover { transform: translateY(-2px); }
+        .am-btn:hover { transform: translateY(-2px); color: #ffc851 }
         .am-btn-primary {
-          background: var(--ink);
+          color: var(--accent);
+          background: #c357fd;
           box-shadow: 4px 4px 0 var(--accent);
         }
         .am-btn-primary:hover { box-shadow: 6px 6px 0 var(--accent); }
@@ -295,7 +261,7 @@ export default function About() {
           user-select: none;
         }
         .am-portrait-label {
-          position: absolute; bottom: -1rem; left: -1rem;
+          position: absolute; bottom: 1rem; left: 1rem;
           background: var(--accent); color: #fff;
           font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
           padding: 0.45rem 0.9rem;
@@ -334,69 +300,20 @@ export default function About() {
           gap: 4rem; align-items: start;
         }
         .am-skills-copy { color: var(--muted); line-height: 1.75; font-size: 0.85rem; }
-        .am-skill-list { display: flex; flex-direction: column; gap: 1.4rem; }
+        .am-skill-list { display: flex; flex-direction: column; gap: 1.6rem; }
+        .am-skill-group { display: flex; flex-direction: column; gap: 0.55rem; }
         .am-skill-name {
-          font-size: 0.75rem; letter-spacing: 0.06em;
-          display: flex; justify-content: space-between;
-          margin-bottom: 0.45rem;
+          font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+          color: var(--accent);
         }
-        .am-skill-pct { color: var(--accent); }
-        .am-skill-track {
-          height: 3px; background: var(--rule); position: relative; overflow: hidden;
-        }
-        .am-skill-fill {
-          position: absolute; inset-block: 0; left: 0;
-          background: var(--ink);
-          transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-          width: 0;
-        }
-        .am-skill-fill.loaded { width: var(--w); }
-
-        /* ── PROJECTS ── */
-        .am-projects-grid {
-          display: grid; grid-template-columns: repeat(3, 1fr);
-          gap: 1px; border: 1px solid var(--rule);
-        }
-        .am-project-card {
-          padding: 2rem;
-          cursor: pointer; transition: background 0.2s;
-          position: relative; overflow: hidden;
-        }
-        .am-project-card:hover, .am-project-card.active {
-          background: var(--card);
-        }
-        .am-project-year {
-          font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em;
-          margin-bottom: 1rem;
-        }
-        .am-project-title {
-          font-family: 'Rajdhani', sans-serif;
-          font-size: 1.4rem; font-weight: 700;
-          margin-bottom: 0.75rem; line-height: 1.1;
-        }
-        .am-project-desc {
-          font-size: 0.78rem; color: var(--muted); line-height: 1.65;
-          margin-bottom: 1.25rem;
-        }
-        .am-project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-        .am-tag {
-          font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
-          padding: 0.25rem 0.6rem;
+        .am-skill-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .am-skill-tag {
+          font-size: 0.68rem; letter-spacing: 0.05em;
+          padding: 0.3rem 0.7rem;
           border: 1px solid var(--rule); color: var(--muted);
           transition: border-color 0.2s, color 0.2s;
         }
-        .am-project-card:hover .am-tag, .am-project-card.active .am-tag {
-          border-color: var(--ink); color: var(--ink);
-        }
-        .am-project-arrow {
-          position: absolute; bottom: 1.5rem; right: 1.5rem;
-          font-size: 1rem; opacity: 0; transform: translateX(-6px);
-          transition: opacity 0.2s, transform 0.2s; color: var(--accent);
-        }
-        .am-project-card:hover .am-project-arrow,
-        .am-project-card.active .am-project-arrow {
-          opacity: 1; transform: translateX(0);
-        }
+        .am-skill-tag:hover { border-color: var(--accent); color: var(--accent); }
 
         /* ── CONTACT ── */
         .am-contact-inner {
@@ -443,21 +360,10 @@ export default function About() {
           .am-hero { grid-template-columns: 1fr; }
           .am-hero-left { display: none; }
           .am-skills-layout { grid-template-columns: 1fr; gap: 2rem; }
-          .am-projects-grid { grid-template-columns: 1fr; }
           .am-contact-inner { flex-direction: column; align-items: flex-start; }
           .am-social-list { text-align: left; }
         }
       `}</style>
-
-      {/* NAV */}
-      <nav className={`am-nav ${scrolled ? "scrolled" : ""}`}>
-        <span className="am-nav-logo">AJ</span>
-        <ul className="am-nav-links">
-          {["About", "Skills", "Projects", "Contact"].map((l) => (
-            <li key={l}><a href={`#${l.toLowerCase()}`}>{l}</a></li>
-          ))}
-        </ul>
-      </nav>
 
       {/* HERO */}
       <section id="about" className="am-hero" ref={heroRef}>
@@ -490,7 +396,7 @@ export default function About() {
               innerGradient="linear-gradient(145deg,hsla(122, 40%, 45%, 0.55) 0%,hsla(86, 60%, 70%, 0.27) 100%)"
             />
           </ElectricBorder>
-          <div className="am-portrait-label">Est. 2018</div>
+          <div className="am-portrait-label">Est. 1990</div>
         </div>
         <div className="am-hero-right">
           <p className="am-eyebrow">Available for work · Based in PHL</p>
@@ -507,12 +413,11 @@ export default function About() {
 			  form over function or vice versa, but I say, why not both? Things should be
 			  both practical as well as aesthetic. I have a curious mind and highly value
 			  self sufficiency. If I don't know how to do something, I tend to go down
-			  rabbit holes in order to learn — thoroughly, obsessively, until I actually
-		 	  understand it at a deep level.
+			  rabbit holes and obsessively learn them at a deep level.
 			</p>
           </p>
           <div className="am-cta-row">
-            <a href="#projects" className="am-btn am-btn-primary">View Work</a>
+            <a href="/projects" className="am-btn am-btn-primary">View Work</a>
             <NavLink to="/contact" className="am-btn am-btn-ghost">Say Hello</NavLink>
           </div>
         </div>
@@ -521,40 +426,19 @@ export default function About() {
       {/* SKILLS */}
       <section id="skills" className="am-section">
         <p className="am-section-label">What I bring</p>
-        <h2 className="am-section-title">Craft & Tools</h2>
+        <h2 className="am-section-title">Skills</h2>
         <div className="am-skills-layout">
           <p className="am-skills-copy">
-            I live at the intersection of design and engineering — comfortable in Figma and
+		    {/*
+				I live at the intersection of design and engineering — comfortable in Figma and
             terminal alike. I care about the details others skip: motion timing, semantic HTML,
             accessible colour contrast, and the subtle feel of a well-tuned spring animation.
             <br /><br />
             When I'm not at the keyboard I'm usually hiking, reading architecture monographs,
             or trying to learn letterpress printing.
+		   */}
           </p>
           <SkillBars />
-        </div>
-      </section>
-
-      {/* PROJECTS */}
-      <section id="projects" className="am-section">
-        <p className="am-section-label">Selected work</p>
-        <h2 className="am-section-title">Projects</h2>
-        <div className="am-projects-grid">
-          {projects.map((p, i) => (
-            <div
-              key={p.title}
-              className={`am-project-card ${activeProject === i ? "active" : ""}`}
-              onClick={() => setActiveProject(activeProject === i ? null : i)}
-            >
-              <p className="am-project-year">{p.year}</p>
-              <h3 className="am-project-title">{p.title}</h3>
-              <p className="am-project-desc">{p.description}</p>
-              <div className="am-project-tags">
-                {p.tags.map((t) => <span key={t} className="am-tag">{t}</span>)}
-              </div>
-              <span className="am-project-arrow">→</span>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -584,31 +468,17 @@ export default function About() {
 }
 
 function SkillBars() {
-  const [loaded, setLoaded] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setLoaded(true); },
-      { threshold: 0.3 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div className="am-skill-list" ref={ref}>
-      {skills.map((s, i) => (
-        <div key={s.name} style={{ animationDelay: `${i * 0.1}s` }}>
+    <div className="am-skill-list">
+      {skills.map((s) => (
+        <div key={s.label} className="am-skill-group">
           <div className="am-skill-name">
-            <span>{s.name}</span>
-            <span className="am-skill-pct">{s.level}%</span>
+            <span>{s.label}</span>
           </div>
-          <div className="am-skill-track">
-            <div
-              className={`am-skill-fill ${loaded ? "loaded" : ""}`}
-              style={{ "--w": `${s.level}%`, transitionDelay: `${i * 0.1}s` } as React.CSSProperties}
-            />
+          <div className="am-skill-tags">
+            {s.details.split(',').map((tag) => (
+              <span key={tag.trim()} className="cursor-target am-tag am-skill-tag">{tag.trim()}</span>
+            ))}
           </div>
         </div>
       ))}
