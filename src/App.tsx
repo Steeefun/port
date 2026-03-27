@@ -1,6 +1,7 @@
 //React imports
 import { useState, useRef, useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 
 //Component imports
 import { Sling as Hamburger } from 'hamburger-react';
@@ -19,6 +20,51 @@ import Contact from './pages/contact/Contact';
 
 //Asset imports
 import Lines from './assets/lines.png';
+
+function PageWrapper({ children, centered = false }: {
+    children: React.ReactNode,
+    centered?: boolean,
+}) {
+    return (
+        <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            style={{
+                width: '100%',
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+            }}
+        >
+            <div style={{
+                margin: centered ? 'auto' : '0',
+                width: '100%',
+                height: centered ? 'auto' : '100%',
+            }}>
+                {children}
+            </div>
+        </motion.div>
+    );
+}
+
+function AnimatedRoutes() {
+	const location = useLocation();
+
+	return (
+	<AnimatePresence mode="wait">
+		{/* Routes */}
+		<Routes location={location} key={location.pathname}>
+			<Route path="/" element={<PageWrapper centered><Home /></PageWrapper>} />
+			<Route path="/about" element={<PageWrapper><About /></PageWrapper>} />
+			<Route path="/projects" element={<PageWrapper><Projects /></PageWrapper>} />
+			<Route path="/calendar" element={<PageWrapper centered><Calendar /></PageWrapper>} />
+			<Route path="/contact" element={<PageWrapper centered><Contact /></PageWrapper>} />
+		</Routes>
+	</AnimatePresence>
+	);
+};
 
 export default function App() {
 	const [isOpen, setOpen] = useState(false);
@@ -48,7 +94,7 @@ export default function App() {
 		{ link: '/calendar', text: 'Calendar', image: Lines },
 		{ link: '/contact', text: 'Contact', image: Lines },
 	];
-	
+
 	// You can then use the 'isOpen' state to control the visibility of your actual navigation menu
 	return (
 		<>
@@ -109,15 +155,7 @@ export default function App() {
     						)}
     					</div>
 					</div>
-					
-					{/* Routes */}
-					<Routes>
-						<Route path="/" element={<Home />} />
-						<Route path="/about" element={<About />} />
-						<Route path="/projects" element={<Projects />} />
-						<Route path="/calendar" element={<Calendar />} />
-						<Route path="/contact" element={<Contact />} />
-					</Routes>
+					<AnimatedRoutes />
 				</BrowserRouter>
 			</div>
 		</>
