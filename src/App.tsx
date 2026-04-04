@@ -121,7 +121,7 @@ export default function App() {
 					pillarRotation={25}
 					interactive={false}
 					mixBlendMode="screen"
-					quality="high"
+					quality="auto"
 				/>
 				<PageLayout/>
 			</div>
