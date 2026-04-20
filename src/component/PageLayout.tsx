@@ -28,17 +28,31 @@ export default function PageLayout() {
 
         :root {
           --primary:        #502864;
-          --primary-lo:     #b37a00;
+          --primary-lo:     #7a00b3;
           --primary-hi:     #7a3e9a;
           --primary-glow:   rgba(80, 40, 100, 0.4);
           --secondary:      #50c850;
           --secondary-lo:   #2e7a2e;
-          --secondary-glow: rgba(80, 200, 80, 0.15);
+		  --secondary-hi:	#8fd08f;
+          --secondary-glow: rgba(80, 200, 80, 0.25);
+		  --tertiary:		#ffaf00;
+		  --tertiary-lo:	#b37a00;
+		  --red:			#d54d38;
+		  --red-hi:			#ff7ac8;
+		  --blue:			#646cff;
+		  --blue-hi:		#59c3e7;
+		  --blue-lo:		#535bf2;
+		  --yellow:			#fee909;
+		  --yellow-lo:		#9da21e;
           --surface:        rgba(13, 9, 16, 0.85);
           --surface-hi:     rgba(19, 14, 26, 0.92);
           --border:         #1e1228;
           --text:           #ddd0ea;
-          --muted:          #5e4a70;
+		  --text-hi:		#ffffff;
+          --muted:          #735988;
+		  --ink:			#0d0c0a;
+		  --ink-lo:			#000000;
+		  --slate:			#3b3b3b;
           --font-ui:        'Rajdhani', sans-serif;
           --font-mono:      'Share Tech Mono', monospace;
         }

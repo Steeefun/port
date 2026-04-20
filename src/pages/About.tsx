@@ -121,36 +121,10 @@ export default function About() {
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         .am-root {
-          --ink: #0d0c0a;
-          --accent: #8fd08f;
-          --muted: #cccccc;
-          --rule: #d9d2c5;
-          --card: #ede8df;
-          color: var(--ink);
+          color: var(--secondary);
           min-height: 100vh;
           overflow-x: hidden;
         }
-
-        /* ── NAV ── */
-        .am-nav {
-          position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-          display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 2rem;
-          padding: 1.25rem 2.5rem;
-          transition: background 0.3s, border-bottom 0.3s;
-        }
-        .am-nav-logo {
-          font-family: 'Rajdhani', sans-serif;
-          font-size: 1.1rem;
-          font-weight: 700;
-          letter-spacing: -0.02em;
-        }
-        .am-nav-links { display: flex; gap: 2rem; list-style: none; }
-        .am-nav-links a {
-          text-decoration: none; color: var(--muted);
-          font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
-          transition: color 0.2s;
-        }
-        .am-nav-links a:hover { color: var(--ink); }
 
         /* ── HERO ── */
         .am-hero {
@@ -178,13 +152,14 @@ export default function About() {
         }
         .am-eyebrow {
           font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase;
-          color: var(--accent); margin-bottom: 1.25rem;
+          color: var(--secondary-hi); margin-bottom: 1.25rem;
           animation: fadeUp 0.6s both;
         }
         .am-name {
           font-family: 'Rajdhani', sans-serif;
           font-size: clamp(3.5rem, 7vw, 6rem);
           font-weight: 700; line-height: 0.95;
+		  color: var(--ink);
           letter-spacing: 0.06em;
           text-transform: uppercase;
           margin-bottom: 1rem;
@@ -193,19 +168,19 @@ export default function About() {
         }
         .am-role-line {
           font-size: clamp(1rem, 2.2vw, 1.4rem);
-          color: var(--muted);
+          color: var(--text);
           margin-bottom: 2.5rem;
           height: 2rem;
           animation: fadeUp 0.6s 0.2s both;
         }
         .am-role-cursor {
           display: inline-block; width: 2px; height: 1.1em;
-          background: var(--accent); vertical-align: middle;
+          background: var(--secondary-hi); vertical-align: middle;
           margin-left: 2px; animation: blink 0.9s infinite;
         }
         .am-bio {
           max-width: 38ch; line-height: 1.75;
-          color: var(--muted); font-size: 0.85rem;
+          color: var(--text); font-size: 0.85rem;
           margin-bottom: 3rem;
           animation: fadeUp 0.6s 0.3s both;
         }
@@ -222,14 +197,14 @@ export default function About() {
         }
         .am-btn:hover { transform: translateY(-2px); color: #ffc851 }
         .am-btn-primary {
-          color: var(--accent);
+          color: var(--secondary-hi);
           background: #c357fd;
-          box-shadow: 4px 4px 0 var(--accent);
+          box-shadow: 4px 4px 0 var(--secondary-hi);
         }
-        .am-btn-primary:hover { box-shadow: 6px 6px 0 var(--accent); }
+        .am-btn-primary:hover { box-shadow: 6px 6px 0 var(--secondary-hi); }
         .am-btn-ghost {
-          background: transparent; color: var(--ink);
-          border: 1px solid var(--rule);
+          background: transparent; color: var(--muted);
+          border: 1px solid var(--text);
         }
         .am-btn-ghost:hover { border-color: var(--ink); }
 
@@ -238,39 +213,17 @@ export default function About() {
           padding-top: 6rem;
           z-index: 2;
         }
-        .am-portrait-frame {
-          position: relative; width: 340px; height: 420px;
-          animation: fadeUp 0.8s 0.2s both;
-        }
-        .am-portrait-bg {
-          position: absolute; inset: 0;
-          background: var(--card);
-          border: 1px solid var(--rule);
-          transform: rotate(3deg);
-        }
-        .am-portrait-img {
-          position: absolute; inset: 0;
-          background: linear-gradient(135deg, #d4c9b8 0%, #bfb5a5 100%);
-          display: flex; align-items: center; justify-content: center;
-          overflow: hidden;
-        }
-        .am-portrait-placeholder {
-          font-family: 'Rajdhani', sans-serif;
-          font-size: 7rem; line-height: 1; color: rgba(0,0,0,0.12);
-          font-style: italic;
-          user-select: none;
-        }
         .am-portrait-label {
           position: absolute; bottom: 1rem; left: 1rem;
-          background: var(--accent); color: #fff;
+          background: var(--secondary-hi); color: #fff;
           font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
           padding: 0.45rem 0.9rem;
         }
         .am-hero-grid {
           position: absolute; inset: 0; pointer-events: none; z-index: 0;
           background-image:
-            linear-gradient(var(--rule) 1px, transparent 1px),
-            linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+            linear-gradient(var(--text) 1px, transparent 1px),
+            linear-gradient(90deg, var(--text) 1px, transparent 1px);
           background-size: 48px 48px;
           opacity: 0.4;
           mask-image: radial-gradient(ellipse 60% 80% at 70% 50%, black 30%, transparent 100%);
@@ -279,16 +232,17 @@ export default function About() {
         /* ── SECTION SHARED ── */
         .am-section {
           padding: 7rem 2.5rem;
-          border-top: 1px solid var(--rule);
+          border-top: 1px solid var(--muted);
         }
         .am-section-label {
           font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase;
-          color: var(--accent); margin-bottom: 0.6rem;
+          color: var(--secondary-hi); margin-bottom: 0.6rem;
         }
         .am-section-title {
           font-family: 'Rajdhani', sans-serif;
           font-size: clamp(2rem, 4vw, 3.2rem);
           font-weight: 700; line-height: 1;
+		  color: var(--text); 
           letter-spacing: 0.06em;
           text-transform: uppercase;
           margin-bottom: 3.5rem;
@@ -296,52 +250,31 @@ export default function About() {
 
         /* ── SKILLS ── */
         .am-skills-layout {
-          display: grid; grid-template-columns: 1fr 1fr;
-          gap: 4rem; align-items: start;
+		  grid-template-columns: 1fr 1fr;
+          gap: 4rem;
+		  align-items: center;
         }
-        .am-skills-copy { color: var(--muted); line-height: 1.75; font-size: 0.85rem; }
         .am-skill-list { display: flex; flex-direction: column; gap: 1.6rem; }
         .am-skill-group { display: flex; flex-direction: column; gap: 0.55rem; }
         .am-skill-name {
           font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
-          color: var(--accent);
+          color: var(--secondary-hi);
         }
-        .am-skill-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .am-skill-tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4rem; }
         .am-skill-tag {
           font-size: 0.68rem; letter-spacing: 0.05em;
           padding: 0.3rem 0.7rem;
-          border: 1px solid var(--rule); color: var(--muted);
+          border: 1px solid var(--text); color: var(--text);
           transition: border-color 0.2s, color 0.2s;
         }
-        .am-skill-tag:hover { border-color: var(--accent); color: var(--accent); }
-
-        /* ── CONTACT ── */
-        .am-contact-inner {
-          display: flex; justify-content: space-between; align-items: flex-end;
-          gap: 2rem;
-        }
-        .am-contact-email {
-          font-family: 'Rajdhani', sans-serif;
-          font-size: clamp(1.8rem, 4vw, 3rem);
-          font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
-          text-decoration: none; color: var(--ink);
-          border-bottom: 2px solid var(--ink);
-          transition: color 0.2s, border-color 0.2s;
-        }
-        .am-contact-email:hover { color: var(--accent); border-color: var(--accent); }
-        .am-social-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; text-align: right; }
-        .am-social-list a {
-          font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
-          color: var(--muted); text-decoration: none; transition: color 0.2s;
-        }
-        .am-social-list a:hover { color: var(--ink); }
+        .am-skill-tag:hover { border-color: var(--secondary-hi); color: var(--secondary-hi); }
 
         /* ── FOOTER ── */
         .am-footer {
-          border-top: 1px solid var(--rule);
+          border-top: 1px solid var(--text);
           padding: 1.5rem 2.5rem;
           display: flex; justify-content: space-between; align-items: center;
-          font-size: 0.65rem; letter-spacing: 0.08em; color: var(--muted);
+          font-size: 0.65rem; letter-spacing: 0.08em; color: var(--text);
           text-transform: uppercase;
         }
 
@@ -360,8 +293,6 @@ export default function About() {
           .am-hero { grid-template-columns: 1fr; }
           .am-hero-left { display: none; }
           .am-skills-layout { grid-template-columns: 1fr; gap: 2rem; }
-          .am-contact-inner { flex-direction: column; align-items: flex-start; }
-          .am-social-list { text-align: left; }
         }
       `}</style>
 
@@ -428,39 +359,13 @@ export default function About() {
         <p className="am-section-label">What I bring</p>
         <h2 className="am-section-title">Skills</h2>
         <div className="am-skills-layout">
-          <p className="am-skills-copy">
-		    {/*
-				I live at the intersection of design and engineering — comfortable in Figma and
-            terminal alike. I care about the details others skip: motion timing, semantic HTML,
-            accessible colour contrast, and the subtle feel of a well-tuned spring animation.
-            <br /><br />
-            When I'm not at the keyboard I'm usually hiking, reading architecture monographs,
-            or trying to learn letterpress printing.
-		   */}
-          </p>
           <SkillBars />
-        </div>
-      </section>
-
-      {/* CONTACT */}
-      <section id="contact" className="am-section">
-        <p className="am-section-label">Let's talk</p>
-        <h2 className="am-section-title">Get in Touch</h2>
-        <div className="am-contact-inner">
-          <a href="mailto:hello@alexjordan.design" className="am-contact-email">
-            hello@alexjordan.design
-          </a>
-          <ul className="am-social-list">
-            {["GitHub", "LinkedIn", "Dribbble", "Twitter"].map((s) => (
-              <li key={s}><a href="#">{s}</a></li>
-            ))}
-          </ul>
         </div>
       </section>
 
       {/* FOOTER */}
       <footer className="am-footer">
-        <span>© 2025 Alex Jordan</span>
+        <span>© 2026 Stephen Siu</span>
         <span>Designed & built with intention</span>
       </footer>
     </div>

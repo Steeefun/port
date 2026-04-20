@@ -17,7 +17,7 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Projects from './pages/projects/Projects';
 import Calendar from './pages/Calendar';
-import Contact from './pages/contact/Contact';
+import Contact from './pages/Contact';
 
 //Asset imports
 import Lines from './assets/lines.png';
@@ -135,7 +135,7 @@ export default function App() {
     					<div className="cursor-target burger">
     						<Hamburger size={48}
     							duration={1}
-    							color="#50c850"
+    							color="var(--secondary)"
     							rounded
     							toggled={isOpen}
     							toggle={setOpen}
@@ -149,11 +149,11 @@ export default function App() {
     								{/* Navigation */}
           							<FlowingMenu items={navItems}
           								speed={5}
-          								textColor="#646cff"
-          								bgColor="rgba(80,200,80,.25)"
-          								marqueeBgColor="#d54d38"
-          								marqueeTextColor="#ffffff"
-          								borderColor="#50c850"
+          								textColor="var(--blue)"
+          								bgColor="var(--secondary-glow)"
+          								marqueeBgColor="var(--red)"
+          								marqueeTextColor="var(--text)"
+          								borderColor="var(--secondary-lo)"
           							/>
     							</div>
     						)}

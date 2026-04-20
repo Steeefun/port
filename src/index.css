@@ -7,7 +7,7 @@
 
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  background-color: var(--ink);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -17,11 +17,11 @@
 
 a {
   font-weight: 500;
-  color: #646cff;
+  color: var(--blue);
   text-decoration: inherit;
 }
 a:hover {
-  color: #535bf2;
+  color: var(--blue-lo);
   cursor: none;
 }
 
@@ -33,7 +33,7 @@ body {
   place-items: center;
   min-width: 320px;
   min-height: 100vh;
-  color: #cccccc;
+  color: var(--text);
 }
 
 h1 {
@@ -42,16 +42,16 @@ h1 {
 }
 
 textarea {
-	border: "1px solid #ccc";
+	border: "1px solid var(--text)";
 }
 
 textarea:placeholder {
-	color: "#ff7ac8";
+	color: var(--red-hi);
 }
 
 code {
-	background: "#3b3b3b";
-	color: "#ff7ac8";
+	background: var(--slate);
+	color: var(--red-hi);
 }
 
 .btn-eva {
@@ -61,14 +61,14 @@ code {
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  color: #fff;
-  background-color: #ffaf00;
+  color: var(--text-hi);
+  background-color: var(--tertiary);
   transition: border-color 0.25s;
 }
 .btn-eva:hover {
-  color: #000;
-  border-color: #646cff;
-  background-color: #8fd08f;
+  color: var(--ink);
+  border-color: var(--blue);
+  background-color: var(--secondary-hi);
   cursor: none;
 }
 .btn-eva:focus,
@@ -83,14 +83,14 @@ code {
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  color: #000;
-  background-color: #59c3e7;
+  color: var(--ink-lo);
+  background-color: var(--blue-hi);
   transition: border-color 0.25s;
 }
 .btn-cyb:hover {
-  color: #777;
-  border-color: #9da21e;
-  background-color: #fee909;
+  color: var(--slate);
+  border-color: var(--yellow-lo);
+  background-color: var(--yellow);
   cursor: none;
 }
 .btn-cyb:focus,
@@ -101,17 +101,17 @@ code {
 
 @media (prefers-color-scheme: light) {
   :root {
-    color: #213547;
-    background-color: #ffffff;
+    color: var(--blue-lo);
+    background-color: var(--text-hi);
   }
   a:hover {
-    color: #747bff;
+    color: var(--blue-hi);
   }
   .btn-eva {
-    background-color: #f9f9f9;
+    background-color: var(--text);
   }
   .btn-cyb {
-  	background-color: #060606;
+  	background-color: var(--ink);
   }
 }
 

@@ -64,7 +64,7 @@ export default function ConfigManager() {
     <main style={{ maxWidth: 520, margin: "60px auto", padding: "0 16px" }}>
       <h2>Config Manager</h2>
 
-	  <p style={{ fontSize: 13, color: "#bbb", marginBottom: 24 }}>
+	  <p style={{ fontSize: 13, color: "var(--text)", marginBottom: 24 }}>
         Current target:<br/>
 		<input
 		  contentEditable
@@ -91,9 +91,9 @@ export default function ConfigManager() {
 		  Drop Target
 		</button>
       </p>
-      <p style={{ fontSize: 13, color: "#bbb", marginBottom: 24 }}>
+      <p style={{ fontSize: 13, color: "var(--text)", marginBottom: 24 }}>
         Currently pointing to:{" "}
-        <code className="cursor-target" style={{ background: "#3b3b3b", color: "#ff7ac8", padding: "2px 6px", borderRadius: 4 }}>{current || "—"}</code>
+        <code className="cursor-target" style={{ background: "var(--slate)", color: "var(--red-hi)", padding: "2px 6px", borderRadius: 4 }}>{current || "—"}</code>
       </p>
 
 	  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12, justifyContent: "center" }}>
@@ -111,7 +111,7 @@ export default function ConfigManager() {
 
 	  <style>{`
 	  	  .qrr-textarea::placeholder {
-			  color: #ff7ac8;
+			  color: var(--red-hi);
 	  	  }
 	 `}</style>
       <textarea className="cursor-target qrr-textarea"
@@ -119,7 +119,7 @@ export default function ConfigManager() {
         onChange={(e) => setInput(e.target.value)}
         rows={4}
         placeholder="Enter URL, WIFI:..., tel:+1..., plain text, etc."
-        style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: 14, borderRadius: 8, border: "1px solid #ccc", color: "#ff7ac8", fontFamily: "monospace", resize: "vertical" }}
+        style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", fontSize: 14, borderRadius: 8, border: "1px solid var(--text)", color: "var(--red-hi)", fontFamily: "monospace", resize: "vertical" }}
       />
 
 	  <button
@@ -131,11 +131,11 @@ export default function ConfigManager() {
         {status === "saving" ? "Saving…" : status === "saved" ? "✓ Saved" : "Update Redirect"}
       </button>
 
-      {error && <p style={{ color: "#dc2626", fontSize: 13, marginTop: 8 }}>{error}</p>}
+      {error && <p style={{ color: "var(--red)", fontSize: 13, marginTop: 8 }}>{error}</p>}
 
       {input.startsWith("WIFI:") && (
-        <p style={{ fontSize: 12, color: "#bbb", marginTop: 12, lineHeight: 1.6 }}>
-          <strong>WiFi format:</strong> <code style={{ background: "#3b3b3b", color: "#ff7ac8", padding: "2px 6px", borderRadius: 4, border: "1px solid #ccc" }}>WIFI:T:WPA;S:YourSSID;P:YourPassword;;</code>
+        <p style={{ fontSize: 12, color: "var(--text)", marginTop: 12, lineHeight: 1.6 }}>
+          <strong>WiFi format:</strong> <code style={{ background: "var(--slate)", color: "var(--red-hi)", padding: "2px 6px", borderRadius: 4, border: "1px solid var(--text)" }}>WIFI:T:WPA;S:YourSSID;P:YourPassword;;</code>
         </p>
       )}
     </main>

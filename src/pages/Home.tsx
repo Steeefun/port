@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { playGlitchSound, playClickSound } from "../component/cyberpunkSounds";
+import { playClickSound } from "../component/cyberpunkSounds";
+import { GlitchText } from "../component/glitchText";
 
 // ── Page definitions ──────────────────────────────────────────────────────────
 const pages = [
@@ -42,82 +43,9 @@ const pages = [
   },
 ];
 
-// ── GlitchText ────────────────────────────────────────────────────────────────
-const GLITCH_CHARS = "アイウエオカキクケコ01サシスセソ■□▪▫";
-
-// Randomized timing ranges:
-//   interval between glitches: 3000–8000ms  (was fixed 4500–6500ms)
-//   frames per glitch:          4–10         (was fixed 6)
-//   ms per frame:               30–60ms      (was fixed 40ms)
-// This prevents the sound from feeling metronomic.
-function randomGlitchParams() {
-  const frames      = 4 + Math.floor(Math.random() * 7);   // 4–10
-  const frameMs     = 30 + Math.floor(Math.random() * 31); // 30–60ms
-  const durationSec = (frames * frameMs) / 1000;
-  const nextDelay   = 3000 + Math.random() * 5000;         // 3–8s
-  return { frames, frameMs, durationSec, nextDelay };
-}
-
-function GlitchText({ text }: { text: string }) {
-  const [glitched, setGlitched] = useState(text);
-  const [active,   setActive  ] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    let outerTimeout: ReturnType<typeof setTimeout>;
-    let intervalId: ReturnType<typeof setInterval>;
-
-    const scheduleNext = () => {
-      const { frames, frameMs, durationSec, nextDelay } = randomGlitchParams();
-      outerTimeout = setTimeout(() => {
-        if (cancelled) return;
-        setActive(true);
-        playGlitchSound(durationSec);
-        let frame = 0;
-        intervalId = setInterval(() => {
-          if (cancelled) { clearInterval(intervalId); return; }
-          setGlitched(
-            text
-              .split("")
-              .map((c) =>
-                c === " "
-                  ? " "
-                  : Math.random() > 0.55
-                  ? GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)]
-                  : c
-              )
-              .join("")
-          );
-          frame++;
-          if (frame >= frames) {
-            clearInterval(intervalId);
-            if (cancelled) return;
-            setGlitched(text);
-            setActive(false);
-            scheduleNext();
-          }
-        }, frameMs);
-      }, nextDelay);
-    };
-
-    scheduleNext();
-    return () => {
-      cancelled = true;
-      clearTimeout(outerTimeout);
-      clearInterval(intervalId);
-    };
-  }, [text]);
-
-  return (
-    <span style={{ color: active ? "var(--secondary)" : "inherit" }}>
-      {glitched}
-    </span>
-  );
-}
-
 // ── ShimmerLabel ──────────────────────────────────────────────────────────────
 // Renders `primary` text but occasionally bleeds characters from `secondary`.
-// - First character always uses --primary-hi color.
+// - First character always uses --secondary color.
 // - Spacing is preserved by rendering the whole string as a single text node
 //   inside a <span> with letter-spacing inherited, then overlaying only the
 //   first char as a colored <span> via an absolutely positioned element.
@@ -170,7 +98,7 @@ function ShimmerLabel({ primary, secondary }: { primary: string; secondary: stri
 
   return (
     <span style={{ letterSpacing: "inherit" }}>
-      <span style={{ color: "var(--primary-hi)", filter: "brightness(1.5) saturate(1.2)" }}>
+      <span style={{ color: "var(--secondary)", filter: "brightness(1.5) saturate(1.2)" }}>
         {displayed[0]}
       </span>
       {displayed.slice(1).join("")}
@@ -274,8 +202,8 @@ export default function Home() {
               -45deg,
               transparent           0px,
               transparent           16px,
-              var(--primary-lo)     16px,
-              var(--primary-lo)     36px
+              var(--tertiary-lo)     16px,
+              var(--tertiary-lo)     36px
             );
           padding: 1.6rem 1.4rem 1.4rem 1.6rem;
           text-decoration: none; color: var(--text);
@@ -338,7 +266,7 @@ export default function Home() {
           display: flex; justify-content: space-between;
           font-size: 0.52rem; letter-spacing: 0.14em; margin-bottom: 0.05rem;
         }
-        .hm-card-shortcut { color: var(--muted); filter: brightness(1.1); }
+        .hm-card-shortcut { color: var(--text); filter: brightness(.75); }
         .hm-card-code { color: var(--primary-hi); transition: color 0.2s; filter: brightness(1.1); }
         .hm-card:hover .hm-card-code { color: var(--secondary); }
 
@@ -373,7 +301,7 @@ export default function Home() {
           color: var(--muted); line-height: 1.55; transition: color 0.2s;
           filter: brightness(1.1);
         }
-        .hm-card:hover .hm-desc { color: #6aaa6a; }
+        .hm-card:hover .hm-desc { color: var(--tertiary); }
 
         @keyframes hm-slideIn {
           from { opacity: 0; transform: translateX(-8px); }
