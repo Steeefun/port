@@ -112,7 +112,7 @@ export default function App() {
 				<LightPillar
 					topColor="#5227FF"
 					bottomColor="#FF9FFC"
-					intensity={1}
+					intensity={.75}
 					rotationSpeed={0.3}
 					glowAmount={0.002}
 					pillarWidth={3}

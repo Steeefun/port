@@ -49,6 +49,7 @@ const Contact: React.FC = () => {
         }
 
         .ct-title {
+          font-family: var(--font-ui);
           font-size: clamp(2.2rem, 6vw, 3.8rem);
           font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
           line-height: 1; margin: 0 0 0.3rem;
