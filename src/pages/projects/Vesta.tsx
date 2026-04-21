@@ -18,7 +18,8 @@ export default function Vesta() {
 	    mode="custom"
 		dataSource={rotatingMessagesSource(messageSource)}
 		refreshInterval={30000}
-		locationLabel="NEW YORK NY"
+		locationLabel="New York NY"
+		timezone="America/New_York"
 	  />
       <ConfigManager />
     </>

@@ -50,6 +50,11 @@ export interface VestaboardProps {
   showControls?: boolean;
   /** Location label shown in clock mode */
   locationLabel?: string;
+  /**
+   * IANA timezone string for clock mode (e.g. "America/New_York", "Europe/London").
+   * Defaults to the browser's local timezone when omitted.
+   */
+  timezone?: string;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -84,17 +89,33 @@ function padLine(text: string): string {
   return text.toUpperCase().padEnd(COLS).substring(0, COLS);
 }
 
-function getClockLines(locationLabel: string): VestaboardLine[] {
+function getClockLines(locationLabel: string, timezone?: string): VestaboardLine[] {
   const now = new Date();
-  const DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
-  const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-  const h = now.getHours();
-  const m = now.getMinutes();
-  const s = now.getSeconds();
-  const ampm = h >= 12 ? "PM" : "AM";
-  const h12 = h % 12 || 12;
-  const timeStr = `${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")} ${ampm}`;
-  const dateStr = `${DAYS[now.getDay()]}  ${MONTHS[now.getMonth()]} ${now.getDate()} ${now.getFullYear()}`;
+  // Resolve parts in the requested timezone (falls back to browser local when omitted)
+  const tz = timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour12: true,
+  }).formatToParts(now);
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? "";
+  const h12raw = get("hour");
+  const h12    = String(parseInt(h12raw, 10)).padStart(2, "0");
+  const m      = get("minute");
+  const s      = get("second");
+  const ampm   = get("dayPeriod").toUpperCase();
+  const timeStr = `${h12}:${m}:${s} ${ampm}`;
+  const weekday = get("weekday").toUpperCase();
+  const month   = get("month").toUpperCase();
+  const day     = get("day");
+  const year    = get("year");
+  const dateStr = `${weekday}  ${month} ${day} ${year}`;
   return [
     { text: "" },
     { text: centerLine(timeStr, COLS) },
@@ -649,6 +670,7 @@ export default function Vestaboard({
   refreshInterval = 30000,
   showControls = true,
   locationLabel = "YOUR LOCATION",
+  timezone,
 }: VestaboardProps) {
   const [mode, setMode] = useState<DisplayMode>(initialMode);
   const [grid, setGrid] = useState<VestaboardCell[][]>(
@@ -826,16 +848,16 @@ export default function Vestaboard({
   const startClock = useCallback(() => {
     if (clockRef.current) clearInterval(clockRef.current);
     clockPausedRef.current = false;
-    applyLines(getClockLines(locationLabel), true);
+    applyLines(getClockLines(locationLabel, timezone), true);
     clockRef.current = setInterval(() => {
       if (clockPausedRef.current) return; // suppressed while live data is showing
       // Mark busy briefly so the queue poller doesn't fire mid-clock-tick
       animBusyRef.current = true;
       animDoneAtRef.current = Date.now() + 200;
-      applyLines(getClockLines(locationLabel), true);
+      applyLines(getClockLines(locationLabel, timezone), true);
     }, 1000);
     setStatus("Live clock mode");
-  }, [applyLines, locationLabel]);
+  }, [applyLines, locationLabel, timezone]);
 
 
 
@@ -1281,8 +1303,13 @@ export function rotatingMessagesSource(messages: string[]): () => Promise<Vestab
 
 // ─── Usage example ────────────────────────────────────────────────────────────
 //
-// Basic clock:
-//   <Vestaboard locationLabel="NEW YORK NY" />
+// Basic clock (browser local timezone):
+//   <Vestaboard locationLabel="YOUR LOCATION" />
+//
+// Clock with explicit IANA timezone:
+//   <Vestaboard locationLabel="NEW YORK NY" timezone="America/New_York" />
+//   <Vestaboard locationLabel="LONDON UK"   timezone="Europe/London" />
+//   <Vestaboard locationLabel="TOKYO JP"    timezone="Asia/Tokyo" />
 //
 // Static message:
 //   <Vestaboard
