@@ -17,17 +17,6 @@ interface NavGroup {
   items: NavItem[];
 }
 
-// ── Content components ───────────────────────────────────────────────────────
-
-function Prose({ title, text }: { title: string; text: string }) {
-  return (
-    <>
-      <h2 className="hn-title">{title}</h2>
-      <p className="hn-body">{text}</p>
-    </>
-  );
-}
-
 // ── Data ─────────────────────────────────────────────────────────────────────
 
 const NAV_DATA: NavGroup[] = [
