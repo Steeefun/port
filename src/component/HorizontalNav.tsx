@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import Portfolio from '../pages/projects/Portfolio';
 import QRForm from '../pages/projects/QRForm';
 import Vesta from '../pages/projects/Vesta';
+import ProjectPost from '../component/ProjectPost'; // adjust path to match your project structure
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -35,16 +36,12 @@ const NAV_DATA: NavGroup[] = [
     blurb: "Just an ever growing list of tools I've written to simplify my life",
     items: [
       {
-      	title: "Vestaboard Simulator",
-		body: (
-			<Vesta/>
-		),
-	  },
-	  {
+        title: "Vestaboard Simulator",
+        body: <Vesta />,
+      },
+      {
         title: "QR Code Generator",
-        body: (
-          <QRForm/>
-        ),
+        body: <QRForm />,
       },
     ],
   },
@@ -52,11 +49,23 @@ const NAV_DATA: NavGroup[] = [
     label: "Projects",
     blurb: "Interesting things I have made.",
     items: [
-      "Zenless Zone Zero PC", "Yoko Littner PC", "Nezuko PC", "Smart Mirror",
-    ].map((title) => ({
-      title,
-      body: <Prose title={title} text={`Content for Projects › ${title}. This section contains detailed documentation.`} />,
-    })),
+      {
+        title: "Zenless Zone Zero PC",
+        body: <ProjectPost slug="zenless-zone-zero-pc" />,
+      },
+      {
+        title: "Yoko Littner PC",
+        body: <ProjectPost slug="yoko-littner-pc" />,
+      },
+      {
+        title: "Nezuko PC",
+        body: <ProjectPost slug="nezuko-pc" />,
+      },
+      {
+        title: "Smart Mirror",
+        body: <ProjectPost slug="smart-mirror" />,
+      },
+    ],
   },
   {
     label: "Portfolio",
@@ -117,7 +126,7 @@ export default function HorizontalNav() {
                   className={`cursor-target hn-sub ${activeGroup === gi && activeItem === ii ? "active" : ""}`}
                   onClick={() => handleSelect(gi, ii)}
                 >
-                	{item.title}
+                  {item.title}
                 </button>
               ))}
             </div>
@@ -238,7 +247,7 @@ const styles = `
   font-size: 13px;
   height: 36px;
   color: var(--text);
-  borer-radius: 6px;
+  border-radius: 6px;
   transition: background 0.12s, color 0.12s;
   white-space: nowrap;
   text-shadow: initial;
