@@ -149,7 +149,8 @@ export default function ProjectPost({ slug }: { slug: string }) {
   if (loading) return <Skeleton />;
   if (!post) return <p className="pp-error">Post not found: <code>{slug}</code></p>;
 
-  const formattedDate = new Date(post.date).toLocaleDateString("en-GB", {
+  const [year, month, day] = post.date.split("-").map(Number);
+  const formattedDate = new Date(year, month - 1, day).toLocaleDateString("en-GB", {
     year: "numeric",
     month: "long",
     day: "numeric",
