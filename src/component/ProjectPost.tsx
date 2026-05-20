@@ -150,11 +150,10 @@ export default function ProjectPost({ slug }: { slug: string }) {
   if (!post) return <p className="pp-error">Post not found: <code>{slug}</code></p>;
 
   const [year, month, day] = post.date.split("-").map(Number);
-  const formattedDate = new Date(year, month - 1, day).toLocaleDateString("en-GB", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const dateObj = new Date(year, month - 1, day);
+  const formattedDate = !isNaN(dateObj.getTime())
+  	? dateObj.toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" })
+  	: null;
 
   return (
     <article className="pp-article">
@@ -311,7 +310,6 @@ const postStyles = `
   width: 100%;
   display: block;
   object-fit: cover;
-  max-height: 400px;
 }
 
 .pp-inline-error {

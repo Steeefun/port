@@ -51,8 +51,8 @@ const NAV_DATA: NavGroup[] = [
         body: <ProjectPost slug="nezuko-pc" />,
       },
       {
-        title: "Smart Mirror",
-        body: <ProjectPost slug="smart-mirror" />,
+        title: "Keyboard Sword",
+        body: <ProjectPost slug="keyboard-sword" />,
       },
     ],
   },
