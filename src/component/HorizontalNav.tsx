@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import Portfolio from '../pages/projects/Portfolio';
+import Gallery from '../pages/projects/Gallery';
 import QRForm from '../pages/projects/QRForm';
 import Vesta from '../pages/projects/Vesta';
 import ProjectPost from '../component/ProjectPost'; // adjust path to match your project structure
@@ -57,12 +57,12 @@ const NAV_DATA: NavGroup[] = [
     ],
   },
   {
-    label: "Portfolio",
-    blurb: "A collection of my art.",
+    label: "The Archives",
+    blurb: "A reflection of who I am as a person.",
     items: [
       {
-        title: "Portfolio",
-        body: <Portfolio />,
+        title: "Gallery",
+        body: <Gallery />,
       },
     ],
   },
