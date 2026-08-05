@@ -153,7 +153,7 @@ export default function Calendar() {
         <span className="cal-eyebrow-line r" />
       </p>
       <h1 className="cal-title">
-        <GlitchText text="CAL" sound={true} /><span className="cal-title-hi">ENDAR</span>
+        <GlitchText text="CAL" /><span className="cal-title-hi">ENDAR</span>
       </h1>
       <p className="cal-subtitle">Live feed. Eastern time.</p>
 

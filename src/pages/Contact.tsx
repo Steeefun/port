@@ -263,7 +263,7 @@ const Contact: React.FC = () => {
           <span className="ct-eyebrow-line r" />
         </p>
         <h1 className="ct-title">
-          <GlitchText text="CON" sound={true} /><span className="ct-title-hi">TACT</span>
+          <GlitchText text="CON" /><span className="ct-title-hi">TACT</span>
         </h1>
         <p className="ct-subtitle">Open channel. Transmit signal.</p>
 

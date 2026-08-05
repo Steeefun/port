@@ -20,7 +20,7 @@ function randomGlitchParams() {
 //                 Pass sound={false} on pages that don't load cyberpunkSounds
 export function GlitchText({
   text,
-  sound = true,
+  sound = false,
 }: {
   text: string;
   sound?: boolean;

@@ -334,7 +334,7 @@ const flipKeyframes = `
 // autoplay policy. Singleton across all SplitFlapBit instances.
 
 let _audioCtx: AudioContext | null = null;
-let _soundEnabled = true;
+let _soundEnabled = false;
 
 function getAudioCtx(): AudioContext | null {
   if (!_soundEnabled) return null;
@@ -692,7 +692,7 @@ export default function Vestaboard({
   const [directFlip, setDirectFlip] = useState(initialMode === "clock");
   const clockRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const dataRef  = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true);
   const boardRef  = useRef<HTMLDivElement>(null);
   const [fontSize, setFontSize] = useState("clamp(7px, 1.3vw, 13px)");
 
