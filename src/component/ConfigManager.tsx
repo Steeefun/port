@@ -61,7 +61,7 @@ export default function ConfigManager() {
   if (!authorized) return null;
 
   return (
-    <main style={{ maxWidth: 520, margin: "60px auto", padding: "0 16px" }}>
+    <main style={{ maxWidth: 520, margin: "60px auto", padding: "0 16px", marginBottom:200 }}>
       <h2>Config Manager</h2>
 
 	  <p style={{ fontSize: 13, color: "var(--text)", marginBottom: 24 }}>
@@ -128,7 +128,7 @@ export default function ConfigManager() {
         className="cursor-target btn-eva"
         style={{ marginTop: 10, width: "25%", padding: "10px 0", fontSize: 15, fontWeight: 600, cursor: "pointer" }}
       >
-        {status === "saving" ? "Saving…" : status === "saved" ? "✓ Saved" : "Update Redirect"}
+        {status === "saving" ? "Saving…" : status === "saved" ? "✓ Saved" : "Update Target"}
       </button>
 
       {error && <p style={{ color: "var(--red)", fontSize: 13, marginTop: 8 }}>{error}</p>}
